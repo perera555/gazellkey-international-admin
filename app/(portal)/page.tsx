@@ -3,6 +3,7 @@ import DataTable from "@/components/DataTable";
 import PageHeader, { ErrorNotice } from "@/components/PageHeader";
 import StatusBadge, { DIVISION_COLOURS, DivisionTag } from "@/components/StatusBadge";
 import Tilt from "@/components/Tilt";
+import WorldClock from "@/components/WorldClock";
 import { apiGet } from "@/lib/api";
 import { customerName, formatAppointmentTime, formatDate, MODE_LABELS } from "@/lib/format";
 import { CATALOGUE } from "@/lib/resources";
@@ -96,6 +97,10 @@ export default async function DashboardPage() {
             </div>
           );
         })}
+      </div>
+
+      <div className="mt-8">
+        <WorldClock />
       </div>
 
       {shortcuts.length > 0 && (
