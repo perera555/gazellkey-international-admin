@@ -85,8 +85,9 @@ export function FolderEdit({ folder, photoIds }: { folder: string; photoIds: str
   );
 }
 
-// One photo card: inline edit, publish / hide, delete
-export function GalleryCard({ photo }: { photo: GalleryPhoto }) {
+// One photo card: inline edit, publish / hide, delete. With onToggle it has
+// a tick box for choosing several photos (GallerySelection).
+export function GalleryCard({ photo, selected = false, onToggle }: { photo: GalleryPhoto; selected?: boolean; onToggle?: () => void }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -136,11 +137,16 @@ export function GalleryCard({ photo }: { photo: GalleryPhoto }) {
     : "";
 
   return (
-    <li className="card rise overflow-hidden">
+    <li className={`card rise overflow-hidden ${selected ? "ring-4 ring-gold-500" : ""}`}>
       <div className="relative aspect-[4/3] bg-navy-900">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={photo.src} alt={photo.title} className={`h-full w-full object-cover ${photo.status == "PUBLISHED" ? "" : "opacity-50 grayscale"}`} />
-        <span className="absolute top-3 left-3">
+        <span className="absolute top-3 left-3 flex items-center gap-2">
+          {onToggle ? (
+            <label className="grid h-8 w-8 cursor-pointer place-items-center rounded-lg bg-white/90 shadow" title="Select this photo">
+              <input type="checkbox" checked={selected} onChange={onToggle} className="h-5 w-5 accent-navy-900" aria-label={`Select ${photo.title}`} />
+            </label>
+          ) : null}
           <StatusBadge value={photo.status} />
         </span>
         <span className="absolute top-3 right-3 rounded-full bg-navy-950/70 px-2 py-0.5 text-xs text-white">#{photo.sortOrder}</span>

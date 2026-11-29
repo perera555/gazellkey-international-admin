@@ -7,7 +7,9 @@ import toast from "react-hot-toast";
 import ConfirmAction from "@/components/ConfirmAction";
 import StatusBadge from "@/components/StatusBadge";
 import { apiRequest } from "@/lib/api-client";
+import { GALLERY_COUNTRIES, tripYears } from "@/lib/gallery-places";
 import { shrinkImage } from "@/lib/shrink-image";
+import { VISA_TYPES } from "@/lib/visa-types";
 
 export type AdminStory = {
   id: string;
@@ -15,6 +17,8 @@ export type AdminStory = {
   name: string;
   country: string;
   jobTitle: string | null;
+  visaType: string | null;
+  visaYear: number | null;
   story: string;
   photos: string[];
   videoUrl: string | null;
@@ -25,6 +29,24 @@ export type AdminStory = {
 
 const MAX_PHOTOS = 5;
 const MAX_VIDEO_MB = 60;
+
+// Suggestion lists for the country and visa type boxes (pick or type)
+function StoryLists() {
+  return (
+    <>
+      <datalist id="story-countries">
+        {GALLERY_COUNTRIES.map((name) => (
+          <option key={name} value={name} />
+        ))}
+      </datalist>
+      <datalist id="story-visa-types">
+        {VISA_TYPES.map((name) => (
+          <option key={name} value={name} />
+        ))}
+      </datalist>
+    </>
+  );
+}
 
 // Staff add a story for a customer (photos / video sent by WhatsApp ...)
 export function AddStoryForm() {
@@ -61,7 +83,7 @@ export function AddStoryForm() {
     }
     try {
       const body = new FormData();
-      for (const name of ["name", "country", "jobTitle", "story", "videoUrl", "status"]) {
+      for (const name of ["name", "country", "visaType", "visaYear", "jobTitle", "story", "videoUrl", "status"]) {
         const value = String(form.get(name) ?? "").trim();
         if (value) body.append(name, value);
       }
@@ -107,7 +129,21 @@ export function AddStoryForm() {
       </div>
       <div>
         <label htmlFor="story-country" className="label">Country / city *</label>
-        <input id="story-country" name="country" required minLength={2} maxLength={80} className="input" placeholder="Dubai, UAE" />
+        <input id="story-country" name="country" list="story-countries" required minLength={2} maxLength={80} className="input" placeholder="Pick or type, e.g. United Arab Emirates" />
+        <StoryLists />
+      </div>
+      <div>
+        <label htmlFor="story-visa-type" className="label">Visa type</label>
+        <input id="story-visa-type" name="visaType" list="story-visa-types" maxLength={60} className="input" placeholder="Pick or type - Work visa, Student visa ..." />
+      </div>
+      <div>
+        <label htmlFor="story-visa-year" className="label">Visa year</label>
+        <select id="story-visa-year" name="visaYear" defaultValue="" className="input">
+          <option value="">Not given</option>
+          {tripYears().map((option) => (
+            <option key={option} value={option}>{option}</option>
+          ))}
+        </select>
       </div>
       <div>
         <label htmlFor="story-job" className="label">Job (optional)</label>
@@ -176,6 +212,8 @@ export function StoryAdminCard({ story }: { story: AdminStory }) {
     const ok = await save({
       name: text("name"),
       country: text("country"),
+      visaType: text("visaType") || null,
+      visaYear: text("visaYear") ? Number(text("visaYear")) : null,
       jobTitle: text("jobTitle") || null,
       story: text("story"),
       videoUrl: text("videoUrl") || null,
@@ -202,8 +240,30 @@ export function StoryAdminCard({ story }: { story: AdminStory }) {
         {editing ? (
           <form onSubmit={onEdit} className="space-y-2">
             <input name="name" defaultValue={story.name} required minLength={2} maxLength={80} className="input" aria-label="Name" />
-            <input name="country" defaultValue={story.country} required minLength={2} maxLength={80} className="input" aria-label="Country" />
-            <input name="jobTitle" defaultValue={story.jobTitle ?? ""} maxLength={120} className="input" placeholder="Job" aria-label="Job" />
+            <StoryLists />
+            <label className="block text-sm">
+              <span className="label">Country</span>
+              <input name="country" list="story-countries" defaultValue={story.country} required minLength={2} maxLength={80} className="input" />
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="block text-sm">
+                <span className="label">Visa type</span>
+                <input name="visaType" list="story-visa-types" defaultValue={story.visaType ?? ""} maxLength={60} className="input" placeholder="Pick or type" />
+              </label>
+              <label className="block text-sm">
+                <span className="label">Visa year</span>
+                <select name="visaYear" defaultValue={story.visaYear ? String(story.visaYear) : ""} className="input">
+                  <option value="">Not given</option>
+                  {tripYears().map((option) => (
+                    <option key={option} value={option}>{option}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <label className="block text-sm">
+              <span className="label">Job</span>
+              <input name="jobTitle" defaultValue={story.jobTitle ?? ""} maxLength={120} className="input" />
+            </label>
             <textarea name="story" defaultValue={story.story} required minLength={20} maxLength={3000} rows={5} className="input" aria-label="Story" />
             <input name="videoUrl" defaultValue={story.videoUrl ?? ""} type="url" maxLength={500} className="input" placeholder="Video link (optional)" aria-label="Video link" />
             <div className="flex gap-2">
@@ -215,7 +275,7 @@ export function StoryAdminCard({ story }: { story: AdminStory }) {
           <>
             <div>
               <p className="font-semibold text-navy-900">{story.name}</p>
-              <p className="text-xs text-slate-500">{[story.country, story.jobTitle].filter(Boolean).join(" · ")}</p>
+              <p className="text-xs text-slate-500">{[story.visaType, story.country, story.visaYear, story.jobTitle].filter(Boolean).join(" · ")}</p>
               <p className="mt-2 line-clamp-4 text-sm text-slate-600">{story.story}</p>
               <p className="mt-2 text-xs text-slate-500">
                 {story.photos.length} photo{story.photos.length == 1 ? "" : "s"}
