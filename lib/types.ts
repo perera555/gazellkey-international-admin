@@ -329,6 +329,7 @@ export interface GalleryPhoto {
   place: string | null;
   country: string | null;
   takenAt: string | null;
+  takenYearOnly?: boolean; // only the year is known
   imageUrl: string | null;
   mimeType: string | null; // set = uploaded file
   sortOrder: number;

@@ -1,15 +1,22 @@
 import type { Metadata } from "next";
-import { GalleryCard, GalleryUpload } from "@/components/GalleryManager";
+import GalleryBulkUpload, { MAX_PHOTOS } from "@/components/GalleryBulkUpload";
+import { GalleryCard } from "@/components/GalleryManager";
 import PageHeader, { ErrorNotice } from "@/components/PageHeader";
 import { DIVISION_COLOURS } from "@/components/StatusBadge";
-import { apiGet } from "@/lib/api";
+import { apiFetch, apiGet } from "@/lib/api";
 import { GalleryPhoto } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Travel gallery" };
 
+type PlaceRow = { country: string | null; place: string | null };
+
 // Photos shown in the gallery on the website's Travel page and /gallery
 export default async function GalleryPage() {
-  const result = await apiGet<GalleryPhoto[]>("/api/gallery?division=TRAVEL&all=true&pageSize=100");
+  const [result, summary] = await Promise.all([
+    apiGet<GalleryPhoto[]>("/api/gallery?division=TRAVEL&all=true&pageSize=100"),
+    apiFetch("/api/gallery?division=TRAVEL&pageSize=1"), // countries and places already used
+  ]);
+  const used: PlaceRow[] = summary.ok && Array.isArray(summary.body.places) ? summary.body.places : [];
   const published = result.ok ? result.data.filter((photo) => photo.status == "PUBLISHED").length : 0;
 
   return (
@@ -29,8 +36,8 @@ export default async function GalleryPage() {
       />
 
       <section className="mb-8">
-        <h2 className="mb-3 text-lg font-semibold text-navy-900">Add a photo</h2>
-        <GalleryUpload />
+        <h2 className="mb-3 text-lg font-semibold text-navy-900">Add photos (up to {MAX_PHOTOS} at a time)</h2>
+        <GalleryBulkUpload used={used} />
       </section>
 
       {result.ok ? (

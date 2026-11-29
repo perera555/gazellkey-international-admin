@@ -1,11 +1,12 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useEffect, useState } from "react";
+import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import ConfirmAction from "@/components/ConfirmAction";
 import StatusBadge from "@/components/StatusBadge";
 import { apiRequest } from "@/lib/api-client";
+import { GALLERY_COUNTRIES, placesFor, tripYears } from "@/lib/gallery-places";
 import { GalleryPhoto } from "@/lib/types";
 
 const STATUSES = ["PUBLISHED", "DRAFT", "ARCHIVED"] as const;
@@ -16,133 +17,6 @@ function ErrorText({ text }: { text: string }) {
       {text}
     </p>
   ) : null;
-}
-
-// Upload a new trip photo (file or link) - POST /api/gallery as multipart
-export function GalleryUpload() {
-  const router = useRouter();
-  const [preview, setPreview] = useState<string | null>(null);
-  const [useLink, setUseLink] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [formKey, setFormKey] = useState(0); // remount = empty form
-
-  useEffect(() => () => {
-    if (preview?.startsWith("blob:")) URL.revokeObjectURL(preview);
-  }, [preview]);
-
-  function onFile(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    setPreview(file ? URL.createObjectURL(file) : null);
-  }
-
-  async function upload(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
-      const response = await fetch("/api/gallery", { method: "POST", body: new FormData(event.currentTarget) });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        setError(data.message ?? "Could not add the photo.");
-        toast.error(data.message ?? "Could not add the photo.");
-        return;
-      }
-      setPreview(null);
-      setFormKey((key) => key + 1);
-      toast.success("Photo added to the gallery.");
-      router.refresh();
-    } catch {
-      setError("Network error. Please check your connection.");
-      toast.error("Network error. Please check your connection.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <form key={formKey} onSubmit={upload} className="card rise grid gap-6 p-6 lg:grid-cols-[18rem_1fr]">
-      <input type="hidden" name="division" value="TRAVEL" />
-      <div>
-        <div className="grid aspect-[4/3] place-items-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-300 bg-navy-50">
-          {preview ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview} alt="Preview" className="h-full w-full object-cover" />
-          ) : (
-            <p className="px-6 text-center text-sm text-slate-500">Photo preview</p>
-          )}
-        </div>
-        <div className="mt-3 flex gap-2 text-xs">
-          <button type="button" onClick={() => { setUseLink(false); setPreview(null); }} className={`btn-sm ${useLink ? "btn-outline" : "btn-navy"}`}>
-            Upload file
-          </button>
-          <button type="button" onClick={() => { setUseLink(true); setPreview(null); }} className={`btn-sm ${useLink ? "btn-navy" : "btn-outline"}`}>
-            Use a link
-          </button>
-        </div>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        {useLink ? (
-          <div className="sm:col-span-2">
-            <label htmlFor="imageUrl" className="label">Image link *</label>
-            <input
-              id="imageUrl"
-              name="imageUrl"
-              required
-              className="input"
-              placeholder="https://... or /images/travel-ella.jpg"
-              onChange={(event) => setPreview(event.target.value.trim() || null)}
-            />
-          </div>
-        ) : (
-          <div className="sm:col-span-2">
-            <label htmlFor="file" className="label">Photo * <span className="font-normal text-slate-500">(JPG, PNG or WEBP, up to 10 MB)</span></label>
-            <input id="file" name="file" type="file" required accept="image/jpeg,image/png,image/webp" onChange={onFile} className="input file:mr-3 file:rounded-lg file:border-0 file:bg-navy-900 file:px-3 file:py-1 file:text-sm file:text-white" />
-          </div>
-        )}
-        <div className="sm:col-span-2">
-          <label htmlFor="title" className="label">Title *</label>
-          <input id="title" name="title" required minLength={2} maxLength={120} className="input" placeholder="Sunrise at Sigiriya" />
-        </div>
-        <div>
-          <label htmlFor="place" className="label">Place</label>
-          <input id="place" name="place" maxLength={120} className="input" placeholder="Sigiriya" />
-        </div>
-        <div>
-          <label htmlFor="country" className="label">Country</label>
-          <input id="country" name="country" maxLength={100} className="input" placeholder="Sri Lanka" />
-        </div>
-        <div className="sm:col-span-2">
-          <label htmlFor="caption" className="label">Caption</label>
-          <textarea id="caption" name="caption" rows={2} maxLength={500} className="input" />
-        </div>
-        <div>
-          <label htmlFor="takenAt" className="label">Trip date</label>
-          <input id="takenAt" name="takenAt" type="date" className="input" />
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label htmlFor="sortOrder" className="label">Order</label>
-            <input id="sortOrder" name="sortOrder" type="number" min={0} defaultValue={100} className="input" />
-          </div>
-          <div>
-            <label htmlFor="status" className="label">Status</label>
-            <select id="status" name="status" defaultValue="PUBLISHED" className="input">
-              <option value="PUBLISHED">Published</option>
-              <option value="DRAFT">Draft</option>
-            </select>
-          </div>
-        </div>
-        <div className="space-y-3 sm:col-span-2">
-          <ErrorText text={error} />
-          <button type="submit" disabled={busy} className="btn-gold">
-            {busy ? "Uploading..." : "Add to gallery"}
-          </button>
-        </div>
-      </div>
-    </form>
-  );
 }
 
 // One photo card: inline edit, publish / hide, delete
@@ -173,18 +47,28 @@ export function GalleryCard({ photo }: { photo: GalleryPhoto }) {
       const value = String(form.get(name) ?? "").trim();
       return value == "" ? null : value;
     };
+    // trip date: a full date wins; otherwise a year (1 January, shown as the year)
+    const tripDate = text("tripDate");
+    const tripYear = text("tripYear");
     const ok = await save({
       title: text("title"),
       caption: text("caption"),
       place: text("place"),
       country: text("country"),
+      takenAt: tripDate ?? (tripYear ? `${tripYear}-01-01` : null),
+      takenYearOnly: !tripDate && Boolean(tripYear),
       sortOrder: Number(form.get("sortOrder") ?? 0),
       status: form.get("status"),
     });
     if (ok) setEditing(false);
   }
 
-  const place = [photo.place, photo.country].filter(Boolean).join(", ");
+  const taken = photo.takenAt
+    ? photo.takenYearOnly
+      ? photo.takenAt.slice(0, 4)
+      : new Date(photo.takenAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+    : "";
+  const place = [photo.place, photo.country, taken].filter(Boolean).join(", ");
 
   return (
     <li className="card rise overflow-hidden">
@@ -201,8 +85,27 @@ export function GalleryCard({ photo }: { photo: GalleryPhoto }) {
         <form onSubmit={onSubmit} className="space-y-3 p-4">
           <input name="title" required minLength={2} maxLength={120} defaultValue={photo.title} className="input" aria-label="Title" />
           <div className="grid grid-cols-2 gap-2">
-            <input name="place" maxLength={120} defaultValue={photo.place ?? ""} className="input" placeholder="Place" aria-label="Place" />
-            <input name="country" maxLength={100} defaultValue={photo.country ?? ""} className="input" placeholder="Country" aria-label="Country" />
+            <input name="country" list="gallery-country-list" maxLength={100} defaultValue={photo.country ?? ""} className="input" placeholder="Country" aria-label="Country" />
+            <input name="place" list={`gallery-places-${photo.id}`} maxLength={120} defaultValue={photo.place ?? ""} className="input" placeholder="Place" aria-label="Place" />
+            <datalist id="gallery-country-list">
+              {GALLERY_COUNTRIES.map((name) => (
+                <option key={name} value={name} />
+              ))}
+            </datalist>
+            <datalist id={`gallery-places-${photo.id}`}>
+              {placesFor(photo.country ?? "").map((name) => (
+                <option key={name} value={name} />
+              ))}
+            </datalist>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <select name="tripYear" defaultValue={photo.takenAt && photo.takenYearOnly ? photo.takenAt.slice(0, 4) : ""} className="input" aria-label="Trip year">
+              <option value="">Year (optional)</option>
+              {tripYears().map((option) => (
+                <option key={option} value={option}>{option}</option>
+              ))}
+            </select>
+            <input name="tripDate" type="date" defaultValue={photo.takenAt && !photo.takenYearOnly ? photo.takenAt.slice(0, 10) : ""} className="input" aria-label="Trip date (optional)" />
           </div>
           <textarea name="caption" rows={2} maxLength={500} defaultValue={photo.caption ?? ""} className="input" placeholder="Caption" aria-label="Caption" />
           <div className="grid grid-cols-2 gap-2">
