@@ -57,7 +57,26 @@ const SECTIONS: Section[] = [
     ],
     tips: [
       <>Forgot your password? Ask your administrator - a password can only be chosen when the account is created, so for now an admin has to help you get back in.</>,
+      <>The sign-in page has two tabs: <b>Email &amp; password</b> and <b>PIN</b>. The PIN works for administrators on devices where they turned it on - see <a href="#pin">PIN sign-in</a>.</>,
       <>This guide is always one click away: <b>User guide</b> in the menu or at the top right.</>,
+    ],
+  },
+  {
+    id: "pin",
+    group: "Daily work",
+    title: "PIN sign-in (administrators)",
+    intro: "Administrators can sign in with a short PIN on their own computer or phone instead of typing the email and password every time.",
+    steps: [
+      <>Sign in once with your email and password, then click <Link href="/pin">PIN sign-in</Link> at the top right.</>,
+      <>Choose a PIN of <b>4 to 6 digits</b>, type it twice and click <b>Turn on PIN sign-in</b>. PINs like 1111 or 1234 are refused.</>,
+      <>Next time, open the admin portal on that device: the <b>PIN</b> tab opens with a number pad. Type your PIN - it signs you in <b>as soon as the last digit is right</b>.</>,
+      <>To change the PIN, open PIN sign-in again and save a new one. <b>Turn off PIN on this device</b> removes it from that device.</>,
+    ],
+    tips: [
+      <>The PIN only works on devices where you turned it on. On any other computer, use your email and password.</>,
+      <>After <b>5 wrong PINs</b> PIN sign-in switches off on that device; sign in with email and password and set it up again.</>,
+      <><b>Forgot your PIN?</b> Click <b>Forgot PIN? Sign in with email and password</b> on the sign-in page, then set a new PIN. Or ask another administrator to <b>Reset PIN</b> on your user page (Administration → Users).</>,
+      <>Staff and Finance accounts always sign in with email and password.</>,
     ],
   },
   {
@@ -68,6 +87,7 @@ const SECTIONS: Section[] = [
     steps: [
       <><b>Open by division</b> shows how many enquiries are still open in each division. Click a division to see its list.</>,
       <><b>Recent enquiries</b> shows the newest ones. Click one to work on it.</>,
+      <><b>World clock &amp; weather</b>: a world map with the live time, date and weather in our markets (Sri Lanka, the Gulf, Asia, Europe, Australia, USA). Check it before you call a customer, employer or supplier abroad. Day-time cities have a gold dot, night-time a blue one.</>,
       <><b>Quick add</b> opens the forms you use most (customer, tour, product ...).</>,
     ],
   },
@@ -180,20 +200,23 @@ const SECTIONS: Section[] = [
   {
     id: "leadership",
     group: "Daily work",
-    title: "Directors, shareholders & managers",
-    intro: "Show who runs the company on the website, so customers can reach management if something goes wrong with our team.",
+    title: "Directors, shareholders, managers & team",
+    intro: "Show who runs the company and who works here on the website's Our team page, so customers can reach the right person.",
     steps: [
-      <>Open <Link href="/catalogue/team">Directors &amp; managers</Link> (menu: Website) and click <b>Add</b>.</>,
-      <>Enter the <b>full name</b>, choose the <b>position</b> from the list (Managing Director, Travel Manager ... - or <b>Other</b> and type it) and tick every <b>Role</b> that applies: <b>Director</b>, <b>Shareholder</b>, <b>Manager</b>. For a manager, choose the <b>division</b> they run.</>,
+      <>Open <Link href="/catalogue/team">Directors, managers &amp; team</Link> (menu: Website) and click <b>Add</b>.</>,
+      <>Enter the <b>full name</b>, choose the <b>position</b> from the list (Managing Director, IT Director, Travel Manager, Executive ... - or <b>Other</b> and type it) and tick every <b>Role</b> that applies: <b>Director</b>, <b>Shareholder</b>, <b>Manager</b> or <b>Team</b> (other staff).</>,
+      <>Choose the <b>Division / Department</b>: IT Department, Finance &amp; Accounts, HR, Marketing ... or a business division (Travel Services, Gems &amp; Jewellery ...). Not in the list? Choose <b>Other</b> and type it.</>,
       <>Add the <b>email</b>. The <b>Phone</b> box appears only when <b>Manager</b> is ticked - directors and shareholders are never shown with a phone number, and none is kept for them.</>,
       <>For shareholders you may enter the <b>shareholding %</b> - it is for staff only and never shown on the website.</>,
       <>Optionally add a short introduction and a <b>photo</b>: click <b>Choose from computer</b> and pick a JPG, PNG or WEBP picture (a square photo looks best), or <b>Use a link</b> to paste a web address. Without a photo the website shows the person&apos;s initials. Use <b>Order</b> to choose who comes first (smaller numbers first) and keep Status <b>Published</b>.</>,
-      <>The website shows them at once: <b>About us → Our leadership</b>, and <b>Contact → Need to reach our management?</b> - managers with email and phone, directors and shareholders with email only.</>,
+      <>The website shows them at once on <b>Our team</b> (in four groups: Directors, Shareholders, Managers, Team), and leadership also on <b>About us</b> and <b>Contact</b> - managers with email and phone, everyone else with email only.</>,
     ],
     tips: [
-      <>The list shows everyone in a table: name, position, role, division, email, phone (managers only), order and status. Click a name to edit.</>,
+      <>The list shows everyone in a table: name, position, department, role, email, phone (managers only), order and status. Click a name to edit.</>,
       <>To take someone off the website, set Status to <b>Draft</b> or click <b>Delete</b> (it is archived and can be restored).</>,
-      <>Only staff with the website content permission can add or change people.</>,
+      <>Only administrators and staff with the website content permission can add or change people. If you see <b>&quot;You are signed in as ... which cannot save here&quot;</b>, sign out and sign in with an administrator account.</>,
+      <>Photo says <b>&quot;This picture cannot be read&quot;</b>? It is usually an iPhone HEIC photo - save it as JPG first. Very big photos are made smaller automatically.</>,
+      <>Make changes in the <b>live</b> admin portal (gazellekey-admin.vercel.app). A copy of the admin running on your own computer saves to your computer, not to the website.</>,
     ],
   },
   {
@@ -205,6 +228,23 @@ const SECTIONS: Section[] = [
       <>Open <Link href="/customers">Customers</Link> to search by name, email or phone. Click one to see and edit their details.</>,
       <>Walk-in or phone customer? Use <Link href="/customers/new">Add customer</Link>.</>,
       <>Delete only hides a customer (the history stays); you can restore them later.</>,
+    ],
+  },
+  {
+    id: "members",
+    group: "Daily work",
+    title: "Members & points (membership cards)",
+    intro: "Every customer has a Gazellekey membership card and earns points when they pay for our services.",
+    steps: [
+      <><b>Cards are automatic</b>: every new customer gets a <b>Blue Card</b> (the beginner card) with a membership number like GKM-2026-00032 - website sign-up, Google sign-in, enquiries and customers you add yourself.</>,
+      <><b>Points are automatic</b>: every confirmed payment earns points - 1 point per US$ 1 (or LKR 300) - for shop and fertilizer orders, tickets, tours, events, rentals and everything else. Card payments count at once; bank transfers when Finance confirms them. A refund takes the points back.</>,
+      <><b>Cards go up by points earned in total</b>: Blue 0 · Bronze 250 · Silver 1,000 · Gold 2,500 · Platinum 5,000. Using points never lowers the card.</>,
+      <>Open <Link href="/members">Members &amp; points</Link> (menu: Sales) to search by name, email or membership number and filter by card. Click <b>Open</b> to see a member&apos;s points history.</>,
+      <>On a member&apos;s page use <b>Redeem or add points</b>: <b>Redeem</b> when the customer uses points for a discount or reward; <b>Add / correct</b> for a gift or a correction (a minus number removes points). Always say what it is for.</>,
+      <><Link href="/members/new">Add member</Link> issues a card by hand to a customer who has none yet.</>,
+    ],
+    tips: [
+      <>Customers see their card (with their photo and membership number), points and history on the website under <b>My account → Membership card</b>.</>,
     ],
   },
   {
@@ -270,7 +310,11 @@ const SECTIONS: Section[] = [
     title: "Travel gallery and customer reviews",
     intro: "Photos from past trips and what customers say.",
     steps: [
-      <><Link href="/gallery">Travel gallery</Link>: <b>Add a photo</b> (upload a file or paste a link), add a title, place and trip date, then <b>Publish</b>. Lower order numbers come first.</>,
+      <><Link href="/gallery">Travel gallery</Link>: choose the <b>Country</b> once at the top (it is remembered for next time), then click <b>Choose photos</b> and select <b>up to 30 photos</b> at once.</>,
+      <>For each photo pick or type the <b>Place</b> (e.g. Angkor Wat, Royal Palace, Pub Street) - one country, many places. When a photo still has its <b>location</b> from the phone camera, the country and place are <b>filled in automatically</b> (photos sent through WhatsApp lose their location - type the place then). A photo from another country? Click <b>change</b> on that photo.</>,
+      <>Optional: a <b>Title for all</b> (or a title per photo - without one the place name is used), a <b>Caption</b>, and the <b>Trip date</b>: No date, <b>Year</b> (shown as just &quot;2023&quot;) or a full date - each photo can also have its own year.</>,
+      <>Click <b>Add ... photos to the gallery</b>. Big phone photos are made smaller automatically. Published photos appear at once on the website&apos;s Gallery (country by country) and the home page.</>,
+      <>Each photo card below has <b>Edit</b> (title, country, place, year or date, order), <b>Hide</b> / <b>Publish</b> and <b>Delete</b>. Lower order numbers come first.</>,
       <><Link href="/reviews">Customer reviews</Link>: reviews go live as soon as a customer posts them. <b>Hide</b> abusive, spam or untrue ones with a reason, <b>Publish again</b>, or <b>Delete permanently</b>.</>,
     ],
     tips: [
@@ -283,7 +327,8 @@ const SECTIONS: Section[] = [
     title: "Users, roles and suppliers",
     intro: "Who can do what in the admin portal.",
     steps: [
-      <><Link href="/users/new">Add user</Link> creates a staff, finance, admin or supplier account. Customers register on the website themselves.</>,
+      <><Link href="/users/new">Add user</Link> creates a staff, finance, <b>admin</b> or supplier account - administrators can add other administrators here. Customers register on the website themselves.</>,
+      <><b>Reset PIN</b>: if an administrator forgot their PIN or lost a device, open their user page and click <b>Reset PIN</b>. PIN sign-in is switched off on all their devices; they sign in with email and password and choose a new PIN.</>,
       <><b>Roles</b>: <b>Staff</b> work on enquiries, appointments, quotations and the catalogue of their own divisions. <b>Finance</b> looks after payments. <b>Admin</b> can do everything, including users and reviews. Choose the password when you create the account and give it to the person securely.</>,
       <>Tick the staff member's <b>divisions</b> (Travel, Gems ...) - they only see those. Fine-tune with <b>privileges</b> if needed.</>,
       <><Link href="/suppliers">Suppliers</Link>: supplier details and costs are internal and never shown to customers.</>,
