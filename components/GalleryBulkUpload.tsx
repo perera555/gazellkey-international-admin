@@ -98,26 +98,36 @@ export default function GalleryBulkUpload({ used, initialCountry }: { used: Used
     void locate(added);
   }
 
-  // Read where each photo was taken (one after the other, gently on the free service)
-  async function locate(added: Item[]) {
-    for (const item of added) {
+  // Read where each photo was taken (one after the other, gently on the free
+  // service). replace = the "Find location" buttons: overwrite what is there.
+  async function locate(list: Item[], replace = false) {
+    if (replace) {
+      setItems((current) => current.map((each) => (list.some((item) => item.id == each.id) ? { ...each, located: "looking" } : each)));
+    }
+    let foundAny = false;
+    for (const item of list) {
       const found = await photoLocation(item.file);
+      if (found) foundAny = true;
       setItems((current) =>
         current.map((each) => {
           if (each.id != item.id) return each;
           if (found == null) return { ...each, located: "none" };
           const known = countries.find((name) => name.toLowerCase() == found.country.toLowerCase());
           const sameAsAbove = known != undefined && known == effectiveCountry;
+          const country = sameAsAbove ? "" : known ?? OTHER;
           return {
             ...each,
             located: "found",
-            // keep anything staff already typed
-            place: each.place || found.place,
-            country: each.country || (sameAsAbove ? "" : known ?? OTHER),
-            otherCountry: each.otherCountry || (known ? "" : found.country),
+            // automatic: keep anything staff already typed; button: use the photo's place
+            place: replace ? found.place || each.place : each.place || found.place,
+            country: replace ? country : each.country || country,
+            otherCountry: replace ? (known ? "" : found.country) : each.otherCountry || (known ? "" : found.country),
           };
         }),
       );
+    }
+    if (replace && !foundAny) {
+      toast.error("No location found in the photo. Photos sent through WhatsApp lose their location - please pick or type the place.");
     }
   }
 
@@ -270,6 +280,9 @@ export default function GalleryBulkUpload({ used, initialCountry }: { used: Used
             <p className="text-sm font-semibold text-navy-900">
               {items.length} photo{items.length == 1 ? "" : "s"} from {effectiveCountry || "..."} - pick or type the place of each one
             </p>
+            <button type="button" onClick={() => locate(items, true)} disabled={busy} className="btn-outline btn-sm">
+              📍 Find locations for all
+            </button>
             {places.length > 0 ? (
               <label className="flex items-center gap-2 text-sm text-slate-600">
                 Same place for all:
@@ -324,13 +337,18 @@ export default function GalleryBulkUpload({ used, initialCountry }: { used: Used
                     aria-label="Place"
                     disabled={busy}
                   />
-                  <p className="text-[0.7rem] text-slate-500">
-                    {item.located == "looking"
-                      ? "Looking for the place in the photo..."
-                      : item.located == "found"
-                        ? "📍 Place found from the photo - change it if needed"
-                        : "No location in this photo - pick or type the place"}
-                  </p>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[0.7rem] text-slate-500">
+                      {item.located == "looking"
+                        ? "Looking for the place in the photo..."
+                        : item.located == "found"
+                          ? "📍 Place found from the photo - change it if needed"
+                          : "No location in this photo - pick or type the place"}
+                    </p>
+                    <button type="button" onClick={() => locate([item], true)} disabled={busy || item.located == "looking"} className="shrink-0 rounded-full bg-navy-50 px-2 py-1 text-[0.7rem] font-semibold text-navy-900 hover:bg-navy-100">
+                      📍 Find location
+                    </button>
+                  </div>
                   <datalist id={`places-${item.id}`}>
                     {placesFor(countryOf(item), used).map((place) => (
                       <option key={place} value={place} />

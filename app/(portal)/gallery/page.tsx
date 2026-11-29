@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import GalleryBulkUpload, { MAX_PHOTOS } from "@/components/GalleryBulkUpload";
-import { GalleryCard } from "@/components/GalleryManager";
+import { FolderEdit, GalleryCard } from "@/components/GalleryManager";
 import PageHeader, { ErrorNotice } from "@/components/PageHeader";
 import { DIVISION_COLOURS } from "@/components/StatusBadge";
 import UploadToggle from "@/components/UploadToggle";
@@ -68,6 +68,7 @@ export default async function GalleryPage({ searchParams }: PageProps<"/gallery"
             <h2 className="mb-3 text-lg font-semibold text-navy-900">
               📂 {open[0]} <span className="text-sm font-normal text-slate-500">· {open[1].length} photo{open[1].length == 1 ? "" : "s"}</span>
             </h2>
+            <FolderEdit folder={open[0] == NO_COUNTRY ? "" : open[0]} photoIds={open[1].map((photo) => photo.id)} />
             <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
               {open[1].map((photo) => (
                 <GalleryCard key={photo.id} photo={photo} />
