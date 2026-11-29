@@ -207,7 +207,7 @@ export function StoryAdminCard({ story }: { story: AdminStory }) {
             <textarea name="story" defaultValue={story.story} required minLength={20} maxLength={3000} rows={5} className="input" aria-label="Story" />
             <input name="videoUrl" defaultValue={story.videoUrl ?? ""} type="url" maxLength={500} className="input" placeholder="Video link (optional)" aria-label="Video link" />
             <div className="flex gap-2">
-              <button type="submit" disabled={busy} className="btn-navy btn-sm">{busy ? "Saving..." : "Save"}</button>
+              <button type="submit" disabled={busy} className="btn-navy btn-sm">{busy ? "Updating..." : "Update"}</button>
               <button type="button" onClick={() => setEditing(false)} className="btn-outline btn-sm">Cancel</button>
             </div>
           </form>
@@ -228,7 +228,7 @@ export function StoryAdminCard({ story }: { story: AdminStory }) {
               ) : (
                 <button type="button" disabled={busy} onClick={() => save({ status: "PUBLISHED" })} className="btn-gold btn-sm">Approve & publish</button>
               )}
-              <button type="button" onClick={() => setEditing(true)} className="btn-outline btn-sm">Edit</button>
+              <button type="button" onClick={() => setEditing(true)} className="btn-outline btn-sm">✏️ Edit / correct</button>
               {story.videoFile ? (
                 <button type="button" disabled={busy} onClick={() => save({ videoFile: null })} className="btn-outline btn-sm">Remove video</button>
               ) : null}

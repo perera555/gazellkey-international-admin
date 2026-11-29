@@ -35,7 +35,7 @@ export function GalleryCard({ photo }: { photo: GalleryPhoto }) {
       setError(result.data.message ?? "Could not save.");
       return false;
     }
-    toast.success("Photo saved.");
+    toast.success("Photo updated.");
     router.refresh();
     return true;
   }
@@ -118,7 +118,7 @@ export function GalleryCard({ photo }: { photo: GalleryPhoto }) {
           </div>
           <ErrorText text={error} />
           <div className="flex gap-2">
-            <button type="submit" disabled={busy} className="btn-navy btn-sm">{busy ? "Saving..." : "Save"}</button>
+            <button type="submit" disabled={busy} className="btn-navy btn-sm">{busy ? "Updating..." : "Update"}</button>
             <button type="button" onClick={() => setEditing(false)} className="btn-outline btn-sm">Cancel</button>
           </div>
         </form>
@@ -131,7 +131,7 @@ export function GalleryCard({ photo }: { photo: GalleryPhoto }) {
           </div>
           <ErrorText text={error} />
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => setEditing(true)} className="btn-outline btn-sm">Edit</button>
+            <button type="button" onClick={() => setEditing(true)} className="btn-navy btn-sm">✏️ Edit / correct</button>
             {photo.status == "PUBLISHED" ? (
               <button type="button" disabled={busy} onClick={() => save({ status: "DRAFT" })} className="btn-outline btn-sm">Hide</button>
             ) : (
