@@ -30,10 +30,11 @@ type Item = {
 // Travel gallery: upload up to 30 photos in one go. Country, trip date and
 // status are chosen once for all; every photo can have its own country,
 // place, year and title. Photos are shrunk in the browser (1600 px).
-export default function GalleryBulkUpload({ used }: { used: Used }) {
+// initialCountry: the open folder (wins over the remembered country)
+export default function GalleryBulkUpload({ used, initialCountry }: { used: Used; initialCountry?: string }) {
   const router = useRouter();
   const [items, setItems] = useState<Item[]>([]);
-  const [country, setCountry] = useState("Sri Lanka");
+  const [country, setCountry] = useState(initialCountry ?? "Sri Lanka");
   const [otherCountry, setOtherCountry] = useState("");
   const [dateMode, setDateMode] = useState<"none" | "year" | "date">("none");
   const [year, setYear] = useState(tripYears()[0]);
@@ -56,13 +57,14 @@ export default function GalleryBulkUpload({ used }: { used: Used }) {
 
   // remember the last country, so it is already chosen next time
   useEffect(() => {
+    if (initialCountry) return; // a folder is open: use its country
     try {
       const saved = localStorage.getItem(COUNTRY_KEY);
       if (saved) setCountry(saved);
     } catch {
       // storage blocked - keep the default
     }
-  }, []);
+  }, [initialCountry]);
 
   function chooseCountry(value: string) {
     setCountry(value);
