@@ -145,7 +145,7 @@ export default function LoginForm({
           Use my PIN instead
         </button>
       ) : (
-        <p className="text-center text-xs text-white/60">After signing in you can turn on quick PIN sign-in for this device.</p>
+        <p className="text-center text-xs text-white/60">Administrators can turn on quick PIN sign-in for this device after signing in.</p>
       )}
     </form>
   );

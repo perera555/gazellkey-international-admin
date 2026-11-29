@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 import PageHeader from "@/components/PageHeader";
+import { redirect } from "next/navigation";
 import PinSetupForm from "@/components/PinSetupForm";
 import { requireStaff } from "@/lib/session";
 
 export const metadata: Metadata = { title: "PIN sign-in" };
 
-// Every staff member: quick PIN sign-in for their own device
+// Administrators only: quick PIN sign-in for their own device
 export default async function PinPage() {
   const user = await requireStaff();
+  if (user.role != "ADMIN") {
+    redirect("/");
+  }
   return (
     <>
       <PageHeader

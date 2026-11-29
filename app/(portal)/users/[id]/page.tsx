@@ -34,7 +34,7 @@ export default async function EditUserPage({ params }: PageProps<"/users/[id]">)
         </p>
       )}
       <ResourceForm resourceKey="users" item={user} canRemove={!isMe} />
-      {user.role != "CUSTOMER" && user.role != "SUPPLIER" ? (
+      {user.role == "ADMIN" ? (
         <PinResetPanel userId={user.id} canEdit={me != null && hasPrivilege(me, "users:edit")} />
       ) : null}
     </>
