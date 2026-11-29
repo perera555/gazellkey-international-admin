@@ -4,6 +4,7 @@ import GalleryBulkUpload, { MAX_PHOTOS } from "@/components/GalleryBulkUpload";
 import { GalleryCard } from "@/components/GalleryManager";
 import PageHeader, { ErrorNotice } from "@/components/PageHeader";
 import { DIVISION_COLOURS } from "@/components/StatusBadge";
+import UploadToggle from "@/components/UploadToggle";
 import { apiFetch, apiGet } from "@/lib/api";
 import { GalleryPhoto } from "@/lib/types";
 
@@ -54,10 +55,9 @@ export default async function GalleryPage({ searchParams }: PageProps<"/gallery"
       />
 
       <section id="upload" className="mb-10 scroll-mt-24">
-        <h2 className="mb-3 text-lg font-semibold text-navy-900">
-          {folder ? `Add photos to the ${folder} folder` : "Add photos"} (up to {MAX_PHOTOS} at a time)
-        </h2>
-        <GalleryBulkUpload used={used} initialCountry={folder && folder != NO_COUNTRY ? folder : undefined} key={folder ?? "all"} />
+        <UploadToggle label={folder && folder != NO_COUNTRY ? `Upload photos to ${folder}` : `Upload photos (up to ${MAX_PHOTOS} at a time)`} startOpen={photos.length == 0}>
+          <GalleryBulkUpload used={used} initialCountry={folder && folder != NO_COUNTRY ? folder : undefined} key={folder ?? "all"} />
+        </UploadToggle>
       </section>
 
       {!result.ok ? (

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import CatalogueCard from "@/components/CatalogueCard";
 import DeleteRestore from "@/components/DeleteRestore";
+import GalleryPicker from "@/components/GalleryPicker";
 import ModelPicker from "@/components/ModelPicker";
 import { apiRequest } from "@/lib/api-client";
 import { ItineraryDay, Mode, Value, initialValue, slugify, splitLines, toPayload } from "@/lib/form-values";
@@ -456,6 +457,14 @@ function FieldInput({
             className={`${inputClass} ${field.type == "textarea" ? "" : "font-mono text-xs"}`}
           />
           {footer}
+          {field.type == "images" && (
+            <GalleryPicker
+              onPick={(urls) => {
+                const current = splitLines(value as string);
+                onChange([...current, ...urls.filter((url) => !current.includes(url))].join("\n"));
+              }}
+            />
+          )}
           {field.type == "images" && <ImagePreviews urls={splitLines(value as string)} />}
         </div>
       );

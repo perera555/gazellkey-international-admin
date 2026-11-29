@@ -231,6 +231,23 @@ const SECTIONS: Section[] = [
     ],
   },
   {
+    id: "success-stories",
+    group: "Daily work",
+    title: "Visa success stories",
+    intro: "Customers who got their work visa with us share their story, photos and a short video. Published stories are highlighted on the website's home page, Work visa page and Success stories page - our best advertising.",
+    steps: [
+      <>Customers send stories from the website: <b>My account → Share success story</b> (their story, up to 5 photos, a short video up to 60 MB or a YouTube / Facebook link, and their consent).</>,
+      <>Open <Link href="/success-stories">Visa success stories</Link> (menu: Website). New stories are under <b>Waiting for approval</b>. Read them, fix spelling with <b>Edit</b>, then click <b>Approve &amp; publish</b>.</>,
+      <>Customer sent photos or a video by WhatsApp instead? Use <b>Add a story</b>: type their name, country, job and story, add the photos and video, tick that the customer agreed, and <b>Save story</b>.</>,
+      <><b>Hide</b> takes a story off the website (it stays here); <b>Remove video</b> deletes only the video; <b>Delete</b> removes everything for good.</>,
+    ],
+    tips: [
+      <>Only publish a story when the customer agreed - the form asks for their consent.</>,
+      <>The three stories named <b>&quot;Sample - ...&quot;</b> are examples to show the design. Delete them when real stories arrive.</>,
+      <>Every published story has <b>WhatsApp</b>, <b>Facebook</b> and <b>Copy link</b> buttons on the website - share them on our social media too.</>,
+    ],
+  },
+  {
     id: "members",
     group: "Daily work",
     title: "Members & points (membership cards)",
@@ -282,7 +299,7 @@ const SECTIONS: Section[] = [
     intro: "Everything shown on the website is managed under Catalogue in the menu.",
     steps: [
       <>Choose the list (Shop products, Tour packages, Hotels, Events, Gems, Vehicles, Spare parts, Import or Export products) and click <b>Add</b>.</>,
-      <>Fill in the form. <b>Photos</b>: paste image links, one per line - the <b>first photo is the cover</b>. Use <b>Move up / Move down</b> to change the order.</>,
+      <>Fill in the form. <b>Photos</b>: click <b>🖼️ Choose from gallery</b> to pick photos already in the Travel gallery (open a country folder, tick the photos, <b>Add</b>), or paste image links, one per line - the <b>first photo is the cover</b>. Use <b>Move up / Move down</b> to change the order.</>,
       <><b>Pricing</b>: <b>Fixed price</b> shows the price and lets customers buy or book online. <b>Price on request</b> hides the price and shows an enquiry form instead.</>,
       <>New items start as <b>Draft</b> (only staff see them). Set <b>Status</b> to <b>Published</b> to show them on the website.</>,
       <><b>Delete</b> only archives an item: it disappears from the website but keeps its history, and <b>Restore</b> brings it back as a draft.</>,
@@ -310,7 +327,8 @@ const SECTIONS: Section[] = [
     title: "Travel gallery and customer reviews",
     intro: "Photos from past trips and what customers say.",
     steps: [
-      <><Link href="/gallery">Travel gallery</Link>: choose the <b>Country</b> once at the top (it is remembered for next time), then click <b>Choose photos</b> and select <b>up to 30 photos</b> at once.</>,
+      <><Link href="/gallery">Travel gallery</Link> works like folders: there is a <b>📁 folder per country</b> (Cambodia, Sri Lanka ...). Click <b>Open folder</b> to see and edit that country&apos;s photos, or <b>Add photos</b> to upload into it.</>,
+      <>Click the big <b>Upload photos</b> button, choose the <b>Country</b> (inside a folder it is already chosen; otherwise the last one is remembered), then click <b>Choose photos</b> and select <b>up to 30 photos</b> at once.</>,
       <>For each photo pick or type the <b>Place</b> (e.g. Angkor Wat, Royal Palace, Pub Street) - one country, many places. When a photo still has its <b>location</b> from the phone camera, the country and place are <b>filled in automatically</b> (photos sent through WhatsApp lose their location - type the place then). A photo from another country? Click <b>change</b> on that photo.</>,
       <>Optional: a <b>Title for all</b> (or a title per photo - without one the place name is used), a <b>Caption</b>, and the <b>Trip date</b>: No date, <b>Year</b> (shown as just &quot;2023&quot;) or a full date - each photo can also have its own year.</>,
       <>Click <b>Add ... photos to the gallery</b>. Big phone photos are made smaller automatically. Published photos appear at once on the website&apos;s Gallery (country by country) and the home page.</>,
