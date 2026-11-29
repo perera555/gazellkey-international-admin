@@ -24,17 +24,24 @@ export default function LoginForm({
   const router = useRouter();
   const [error, setError] = useState(initialError ?? "");
   const [busy, setBusy] = useState(false);
-  // PIN sign-in, when this device has it (GET /api/auth/pin)
+  // Two ways in: email + password, or the PIN (when an administrator turned
+  // it on for this device - GET /api/auth/pin). The PIN tab opens first then.
   const [pinDevice, setPinDevice] = useState<{ pinLength: number; firstName: string } | null>(null);
-  const [usePassword, setUsePassword] = useState(false);
+  const [mode, setMode] = useState<"password" | "pin">("password");
 
   useEffect(() => {
     apiRequest<{ enabled?: boolean; pinLength?: number; firstName?: string }>("GET", "/api/auth/pin").then((result) => {
       if (result.ok && result.data.enabled && result.data.pinLength) {
         setPinDevice({ pinLength: result.data.pinLength, firstName: result.data.firstName ?? "" });
+        setMode("pin");
       }
     });
   }, []);
+
+  function switchTo(next: "password" | "pin") {
+    setMode(next);
+    setError("");
+  }
 
   const signInWithPin = useCallback(
     async (pin: string) => {
@@ -45,7 +52,7 @@ export default function LoginForm({
         setBusy(false);
         setError(result.data.message ?? "Sign in failed.");
         if (result.data.pinOff) {
-          setPinDevice(null); // locked or removed: back to email + password
+          setPinDevice(null); // locked or removed: the PIN tab now explains it
         }
         return;
       }
@@ -55,23 +62,59 @@ export default function LoginForm({
     [next, router],
   );
 
-  if (pinDevice && !usePassword) {
+  const tabs = (
+    <div className="mb-6 grid grid-cols-2 gap-1 rounded-2xl bg-white/10 p-1" role="tablist" aria-label="How to sign in">
+      {(["password", "pin"] as const).map((tab) => (
+        <button
+          key={tab}
+          type="button"
+          role="tab"
+          aria-selected={mode == tab}
+          onClick={() => switchTo(tab)}
+          className={`rounded-xl px-3 py-2 text-sm font-semibold transition ${mode == tab ? "bg-gold-500 text-navy-950" : "text-white/80 hover:bg-white/10"}`}
+        >
+          {tab == "password" ? "Email & password" : "PIN"}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (mode == "pin") {
     return (
       <div>
-        <p className="mb-5 text-center text-white/85">
-          Welcome back{pinDevice.firstName ? `, ${pinDevice.firstName}` : ""}. Enter your PIN.
-        </p>
-        <PinPad length={pinDevice.pinLength} busy={busy} error={error} onComplete={signInWithPin} />
-        <button
-          type="button"
-          onClick={() => {
-            setUsePassword(true);
-            setError("");
-          }}
-          className="mt-6 w-full text-center text-sm text-white/75 underline-offset-2 hover:text-gold-400 hover:underline"
-        >
-          Forgot PIN? Sign in with email and password
-        </button>
+        {tabs}
+        {pinDevice ? (
+          <>
+            <p className="mb-5 text-center text-white/85">
+              Welcome back{pinDevice.firstName ? `, ${pinDevice.firstName}` : ""}. Enter your PIN.
+            </p>
+            <PinPad length={pinDevice.pinLength} busy={busy} error={error} onComplete={signInWithPin} />
+            <button
+              type="button"
+              onClick={() => switchTo("password")}
+              className="mt-6 w-full text-center text-sm text-white/75 underline-offset-2 hover:text-gold-400 hover:underline"
+            >
+              Forgot PIN? Sign in with email and password
+            </button>
+          </>
+        ) : (
+          <div className="space-y-4 text-center text-sm text-white/80">
+            {error ? (
+              <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-red-800">
+                {error}
+              </p>
+            ) : null}
+            <p className="text-3xl" aria-hidden="true">🔢</p>
+            <p>PIN sign-in is not turned on for this device yet.</p>
+            <p className="text-white/65">
+              For safety the PIN only works on a device where it was turned on. Sign in once with your email and password, then
+              choose <strong>PIN sign-in</strong> at the top of the portal (administrator accounts).
+            </p>
+            <button type="button" onClick={() => switchTo("password")} className="btn-gold w-full">
+              Sign in with email and password
+            </button>
+          </div>
+        )}
       </div>
     );
   }
@@ -108,6 +151,7 @@ export default function LoginForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      {tabs}
       <div>
         <label htmlFor="email" className="mb-1 block text-sm font-medium text-white/90">
           Email
@@ -140,13 +184,6 @@ export default function LoginForm({
       <button type="submit" disabled={busy} className="btn-gold w-full">
         {busy ? "Signing in..." : "Sign in"}
       </button>
-      {pinDevice ? (
-        <button type="button" onClick={() => setUsePassword(false)} className="w-full text-center text-sm text-white/75 hover:text-gold-400">
-          Use my PIN instead
-        </button>
-      ) : (
-        <p className="text-center text-xs text-white/60">Administrators can turn on quick PIN sign-in for this device after signing in.</p>
-      )}
     </form>
   );
 }
