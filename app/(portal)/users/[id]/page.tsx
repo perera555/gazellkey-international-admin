@@ -4,7 +4,8 @@ import ResourceForm from "@/components/ResourceForm";
 import StatusBadge from "@/components/StatusBadge";
 import { apiGetOne } from "@/lib/api";
 import { formatDateTime, humanize } from "@/lib/format";
-import { getSessionUser } from "@/lib/session";
+import PinResetPanel from "@/components/PinResetPanel";
+import { getSessionUser, hasPrivilege } from "@/lib/session";
 import { Item, User } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Edit user" };
@@ -33,6 +34,9 @@ export default async function EditUserPage({ params }: PageProps<"/users/[id]">)
         </p>
       )}
       <ResourceForm resourceKey="users" item={user} canRemove={!isMe} />
+      {user.role != "CUSTOMER" && user.role != "SUPPLIER" ? (
+        <PinResetPanel userId={user.id} canEdit={me != null && hasPrivilege(me, "users:edit")} />
+      ) : null}
     </>
   );
 }

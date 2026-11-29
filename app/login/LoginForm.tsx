@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import PasswordInput from "@/components/PasswordInput";
+import PinPad from "@/components/PinPad";
 import { apiRequest } from "@/lib/api-client";
 import { Role } from "@/lib/types";
 
@@ -23,6 +24,57 @@ export default function LoginForm({
   const router = useRouter();
   const [error, setError] = useState(initialError ?? "");
   const [busy, setBusy] = useState(false);
+  // PIN sign-in, when this device has it (GET /api/auth/pin)
+  const [pinDevice, setPinDevice] = useState<{ pinLength: number; firstName: string } | null>(null);
+  const [usePassword, setUsePassword] = useState(false);
+
+  useEffect(() => {
+    apiRequest<{ enabled?: boolean; pinLength?: number; firstName?: string }>("GET", "/api/auth/pin").then((result) => {
+      if (result.ok && result.data.enabled && result.data.pinLength) {
+        setPinDevice({ pinLength: result.data.pinLength, firstName: result.data.firstName ?? "" });
+      }
+    });
+  }, []);
+
+  const signInWithPin = useCallback(
+    async (pin: string) => {
+      setError("");
+      setBusy(true);
+      const result = await apiRequest<{ pinOff?: boolean }>("POST", "/api/auth/pin/login", { pin });
+      if (!result.ok) {
+        setBusy(false);
+        setError(result.data.message ?? "Sign in failed.");
+        if (result.data.pinOff) {
+          setPinDevice(null); // locked or removed: back to email + password
+        }
+        return;
+      }
+      router.replace(safeNext(next));
+      router.refresh();
+    },
+    [next, router],
+  );
+
+  if (pinDevice && !usePassword) {
+    return (
+      <div>
+        <p className="mb-5 text-center text-white/85">
+          Welcome back{pinDevice.firstName ? `, ${pinDevice.firstName}` : ""}. Enter your PIN.
+        </p>
+        <PinPad length={pinDevice.pinLength} busy={busy} error={error} onComplete={signInWithPin} />
+        <button
+          type="button"
+          onClick={() => {
+            setUsePassword(true);
+            setError("");
+          }}
+          className="mt-6 w-full text-center text-sm text-white/75 underline-offset-2 hover:text-gold-400 hover:underline"
+        >
+          Forgot PIN? Sign in with email and password
+        </button>
+      </div>
+    );
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -88,6 +140,13 @@ export default function LoginForm({
       <button type="submit" disabled={busy} className="btn-gold w-full">
         {busy ? "Signing in..." : "Sign in"}
       </button>
+      {pinDevice ? (
+        <button type="button" onClick={() => setUsePassword(false)} className="w-full text-center text-sm text-white/75 hover:text-gold-400">
+          Use my PIN instead
+        </button>
+      ) : (
+        <p className="text-center text-xs text-white/60">After signing in you can turn on quick PIN sign-in for this device.</p>
+      )}
     </form>
   );
 }

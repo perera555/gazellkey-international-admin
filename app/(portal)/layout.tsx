@@ -64,6 +64,9 @@ export default async function PortalLayout({ children }: LayoutProps<"/">) {
               </p>
             </div>
           </div>
+          <Link href="/pin" className="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-navy-900 hover:border-gold-400 sm:inline-flex" title="Quick sign-in with a PIN on this device">
+            <span aria-hidden="true">🔢</span> PIN sign-in
+          </Link>
           <LogoutButton />
         </div>
         <main className="px-4 py-6 sm:px-8 sm:py-8">{children}</main>
