@@ -1127,6 +1127,54 @@ const team: CatalogueResource = {
   ],
 };
 
+// "Complement / Recommendations" on the website (home page and Reviews page)
+const testimonials: CatalogueResource = {
+  key: "testimonials",
+  title: "Testimonials",
+  singular: "testimonial",
+  description: "Recommendations from customers, shown in the \"Complement / Recommendations\" section on the website's home page and Reviews page. The ones from the old website gazellekey.com are already here.",
+  endpoint: "/api/testimonials",
+  path: "/catalogue/testimonials",
+  privilege: "content:edit",
+  color: "#C9A227",
+  searchPlaceholder: "Name or words in the text...",
+  addNote: "Type the customer's words exactly as they wrote them, and click Save. Published ones show at once on the website.",
+  remove: archive,
+  restore: restoreAsDraft,
+  titleOf: (item) => text(item.name),
+  table: [
+    { header: "Customer", value: (item) => text(item.name), style: "title" },
+    { header: "Recommendation", value: (item) => { const words = text(item.text); return words.length > 90 ? `${words.slice(0, 90)}...` : words; } },
+    { header: "Photo", value: (item) => (item.photo ? "Yes" : "-") },
+    { header: "Order", value: (item) => text(item.sortOrder), style: "mono" },
+  ],
+  filters: [listingStatusFilter],
+  card: (item) => ({
+    image: text(item.photo) || initialsImage(text(item.name)),
+    eyebrow: text(item.source) || "Testimonial",
+    details: [text(item.text).slice(0, 140)],
+    price: "",
+  }),
+  sections: [
+    {
+      title: "Recommendation",
+      fields: [
+        { name: "name", label: "Customer name", type: "text", required: true, placeholder: "Nimal Perera" },
+        { name: "text", label: "What they said", type: "textarea", required: true, wide: true, placeholder: "Gazellekey did a great job with our UK visa..." },
+        { name: "source", label: "Where it came from", type: "text", nullable: true, placeholder: "e.g. Facebook, Google, WhatsApp, letter", help: "For staff only. Not shown on the website." },
+      ],
+    },
+    {
+      title: "Website",
+      fields: [
+        { name: "photo", label: "Customer photo", type: "photo", wide: true, nullable: true, uploadTo: "/api/team/photos", help: "Optional, and only with the customer's permission. Without a photo the website shows their initials." },
+        { name: "sortOrder", label: "Order", type: "number", integer: true, defaultValue: "100", help: "Smaller numbers show first." },
+        { name: "status", label: "Status", type: "select", options: opts(PUBLISH_STATUS), defaultValue: "PUBLISHED", required: true, help: "Draft = saved but not on the website." },
+      ],
+    },
+  ],
+};
+
 export const CATALOGUE: CatalogueResource[] = [
   shopProducts,
   rentalItems,
@@ -1140,6 +1188,7 @@ export const CATALOGUE: CatalogueResource[] = [
   tradeResource("IMPORT"),
   tradeResource("EXPORT"),
   team,
+  testimonials,
 ];
 
 export function findCatalogue(key: string) {
