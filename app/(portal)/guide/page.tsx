@@ -238,6 +238,8 @@ const SECTIONS: Section[] = [
     steps: [
       <>Customers send stories from the website: <b>My account → Share success story</b> (their story, up to 5 photos, a short video up to 60 MB or a YouTube / Facebook link, and their consent).</>,
       <>Open <Link href="/success-stories">Visa success stories</Link> (menu: Website). New stories are under <b>Waiting for approval</b>. Read them, fix spelling with <b>Edit</b>, then click <b>Approve &amp; publish</b>.</>,
+      <><b>Well-known personalities</b> (cricketers, film stars ...): add or edit their story and tick <b>⭐ Well-known personality</b>. Enter what they are <b>known as</b> (e.g. National cricketer), a short <b>quote</b>, and <b>where their written permission is kept</b> - the website refuses to publish a personality without it. They appear first, in the gold <b>&quot;Trusted by well-known Sri Lankans&quot;</b> band on the home page and the Success stories page.</>,
+      <>Before featuring anyone famous, get their <b>written permission</b> (a signed note or a WhatsApp / email message) to show their name and photos. Use your own photos taken with them - never press photos, and never passports or visa pages.</>,
       <>Customer sent photos or a video by WhatsApp instead? Use <b>Add a story</b>: type their name, country, job and story, add the photos and video, tick that the customer agreed, and <b>Save story</b>.</>,
       <><b>Hide</b> takes a story off the website (it stays here); <b>Remove video</b> deletes only the video; <b>Delete</b> removes everything for good.</>,
     ],

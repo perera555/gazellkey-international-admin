@@ -25,7 +25,56 @@ export type AdminStory = {
   videoFile: string | null;
   status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
   createdAt: string;
+  featured: boolean;
+  knownAs: string | null;
+  quote: string | null;
+  permissionNote: string | null;
 };
+
+// Titles to pick from (or type another)
+const KNOWN_AS = ["National cricketer", "Cricketer", "Film actor", "Film actress", "Singer", "Musician", "TV presenter", "Sportsman", "Sportswoman", "Business leader"];
+
+// The "well-known personality" fields, in the add form and in the edit form
+function PersonalityFields({ story }: { story?: AdminStory }) {
+  const [on, setOn] = useState(story?.featured ?? false);
+  return (
+    <fieldset className="space-y-3 rounded-2xl border border-gold-400/60 bg-gold-100/40 p-4 md:col-span-2">
+      <label className="flex items-start gap-3 text-sm font-semibold text-navy-900">
+        <input name="featured" type="checkbox" checked={on} onChange={(event) => setOn(event.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-navy-900" />
+        <span>
+          ⭐ Well-known personality (cricketer, film star ...)
+          <span className="block text-xs font-normal text-slate-600">
+            Shown first, in the &quot;Trusted by well-known Sri Lankans&quot; band on the home page and the Success stories page.
+          </span>
+        </span>
+      </label>
+      {on ? (
+        <div className="grid gap-3 md:grid-cols-2">
+          <datalist id="story-known-as">
+            {KNOWN_AS.map((name) => (
+              <option key={name} value={name} />
+            ))}
+          </datalist>
+          <label className="block text-sm">
+            <span className="label">Known as *</span>
+            <input name="knownAs" list="story-known-as" required maxLength={80} defaultValue={story?.knownAs ?? ""} className="input" placeholder="Pick or type, e.g. National cricketer" />
+          </label>
+          <label className="block text-sm">
+            <span className="label">Short quote (shown large)</span>
+            <input name="quote" maxLength={300} defaultValue={story?.quote ?? ""} className="input" placeholder="Gazellekey made my visa simple." />
+          </label>
+          <label className="block text-sm md:col-span-2">
+            <span className="label">Where is their written permission kept? * (staff only, never shown)</span>
+            <input name="permissionNote" required maxLength={300} defaultValue={story?.permissionNote ?? ""} className="input" placeholder="e.g. Signed letter 30 Nov 2026, office file / WhatsApp message from his manager" />
+          </label>
+          <p className="text-xs text-slate-600 md:col-span-2">
+            Only publish a personality with their written permission. Use your own photos with them - never press photos, passports or visa pages.
+          </p>
+        </div>
+      ) : null}
+    </fieldset>
+  );
+}
 
 const MAX_PHOTOS = 5;
 const MAX_VIDEO_MB = 60;
@@ -83,11 +132,12 @@ export function AddStoryForm() {
     }
     try {
       const body = new FormData();
-      for (const name of ["name", "country", "visaType", "visaYear", "jobTitle", "story", "videoUrl", "status"]) {
+      for (const name of ["name", "country", "visaType", "visaYear", "jobTitle", "story", "videoUrl", "status", "knownAs", "quote", "permissionNote"]) {
         const value = String(form.get(name) ?? "").trim();
         if (value) body.append(name, value);
       }
       body.append("consent", "true");
+      if (form.get("featured") == "on") body.append("featured", "true");
       if (video) {
         setProgress("Uploading video... 0%");
         const extension = video.name.split(".").pop()?.toLowerCase() || "mp4";
@@ -170,6 +220,7 @@ export function AddStoryForm() {
         <input id="story-video" type="file" accept="video/*" onChange={chooseVideo} className="input file:mr-3 file:rounded-lg file:border-0 file:bg-navy-900 file:px-3 file:py-1 file:text-sm file:text-white" />
         <input name="videoUrl" type="url" maxLength={500} className="input mt-2" placeholder="or YouTube / Facebook link https://..." />
       </div>
+      <PersonalityFields />
       <label className="flex items-start gap-3 rounded-xl bg-gold-100/50 p-3 text-sm ring-1 ring-gold-400/50 md:col-span-2">
         <input name="consent" type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-navy-900" />
         <span>The customer agreed that we show their name, story, photos and video on our website and social media.</span>
@@ -217,6 +268,10 @@ export function StoryAdminCard({ story }: { story: AdminStory }) {
       jobTitle: text("jobTitle") || null,
       story: text("story"),
       videoUrl: text("videoUrl") || null,
+      featured: form.get("featured") == "on",
+      knownAs: text("knownAs") || null,
+      quote: text("quote") || null,
+      permissionNote: text("permissionNote") || null,
     });
     if (ok) setEditing(false);
   }
@@ -234,6 +289,7 @@ export function StoryAdminCard({ story }: { story: AdminStory }) {
       <div className="space-y-3 p-4">
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge value={story.status} />
+          {story.featured ? <span className="badge bg-gold-100 text-navy-900 ring-1 ring-gold-400">⭐ {story.knownAs ?? "Personality"}</span> : null}
           {story.status == "DRAFT" ? <span className="text-xs font-semibold text-amber-700">Waiting for approval</span> : null}
           <span className="text-xs text-slate-500">{story.userId ? "Sent by the customer" : "Added by staff"} · {new Date(story.createdAt).toLocaleDateString("en-GB")}</span>
         </div>
@@ -266,6 +322,7 @@ export function StoryAdminCard({ story }: { story: AdminStory }) {
             </label>
             <textarea name="story" defaultValue={story.story} required minLength={20} maxLength={3000} rows={5} className="input" aria-label="Story" />
             <input name="videoUrl" defaultValue={story.videoUrl ?? ""} type="url" maxLength={500} className="input" placeholder="Video link (optional)" aria-label="Video link" />
+            <PersonalityFields story={story} />
             <div className="flex gap-2">
               <button type="submit" disabled={busy} className="btn-navy btn-sm">{busy ? "Updating..." : "Update"}</button>
               <button type="button" onClick={() => setEditing(false)} className="btn-outline btn-sm">Cancel</button>
@@ -276,7 +333,13 @@ export function StoryAdminCard({ story }: { story: AdminStory }) {
             <div>
               <p className="font-semibold text-navy-900">{story.name}</p>
               <p className="text-xs text-slate-500">{[story.visaType, story.country, story.visaYear, story.jobTitle].filter(Boolean).join(" · ")}</p>
+              {story.quote ? <p className="mt-2 text-sm font-semibold text-navy-900 italic">&ldquo;{story.quote}&rdquo;</p> : null}
               <p className="mt-2 line-clamp-4 text-sm text-slate-600">{story.story}</p>
+              {story.featured ? (
+                <p className={`mt-2 text-xs ${story.permissionNote ? "text-emerald-700" : "font-semibold text-red-700"}`}>
+                  {story.permissionNote ? `✓ Permission: ${story.permissionNote}` : "⚠ No permission noted - edit and add it before publishing"}
+                </p>
+              ) : null}
               <p className="mt-2 text-xs text-slate-500">
                 {story.photos.length} photo{story.photos.length == 1 ? "" : "s"}
                 {story.videoFile ? " · uploaded video" : story.videoUrl ? " · video link" : ""}
