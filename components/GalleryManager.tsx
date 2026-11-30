@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 import ConfirmAction from "@/components/ConfirmAction";
 import StatusBadge from "@/components/StatusBadge";
 import { apiRequest } from "@/lib/api-client";
-import { GALLERY_COUNTRIES, placesFor, tripYears } from "@/lib/gallery-places";
+import { GALLERY_ALBUMS, GALLERY_COUNTRIES, placesFor, tripYears } from "@/lib/gallery-places";
 import { GalleryPhoto } from "@/lib/types";
 
 const STATUSES = ["PUBLISHED", "DRAFT", "ARCHIVED"] as const;
@@ -126,6 +126,8 @@ export function GalleryCard({ photo, selected = false, onToggle }: { photo: Gall
       takenYearOnly: !tripDate && Boolean(tripYear),
       sortOrder: Number(form.get("sortOrder") ?? 0),
       status: form.get("status"),
+      album: form.get("album"),
+      videoUrl: text("videoUrl"),
     });
     if (ok) setEditing(false);
   }
@@ -195,6 +197,18 @@ export function GalleryCard({ photo, selected = false, onToggle }: { photo: Gall
             </label>
           </div>
           <label className="block text-sm">
+            <span className="label">Album</span>
+            <select name="album" defaultValue={photo.album ?? "TRIPS"} className="input">
+              {GALLERY_ALBUMS.map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-sm">
+            <span className="label">Video link (optional)</span>
+            <input name="videoUrl" type="url" maxLength={500} defaultValue={photo.videoUrl ?? ""} className="input" placeholder="YouTube or Facebook link" />
+          </label>
+          <label className="block text-sm">
             <span className="label">Caption</span>
             <textarea name="caption" rows={2} maxLength={500} defaultValue={photo.caption ?? ""} className="input" placeholder="Optional" />
           </label>
@@ -227,6 +241,18 @@ export function GalleryCard({ photo, selected = false, onToggle }: { photo: Gall
             <dd className="text-navy-900">{photo.country || <span className="text-amber-700">not set</span>}</dd>
             <dt className="text-slate-500">Place</dt>
             <dd className="text-navy-900">{photo.place || "-"}</dd>
+            {photo.album && photo.album != "TRIPS" ? (
+              <>
+                <dt className="text-slate-500">Album</dt>
+                <dd className="font-medium text-gold-700">{photo.album == "STAFF_TRIP" ? "Staff trip abroad" : "Company visit"}</dd>
+              </>
+            ) : null}
+            {photo.videoUrl ? (
+              <>
+                <dt className="text-slate-500">Video</dt>
+                <dd className="truncate"><a href={photo.videoUrl} target="_blank" rel="noopener noreferrer" className="text-navy-900 underline">▶ link</a></dd>
+              </>
+            ) : null}
             {taken ? (
               <>
                 <dt className="text-slate-500">Date</dt>

@@ -50,6 +50,13 @@ export const GALLERY_PLACES: Record<string, string[]> = {
 
 export const GALLERY_COUNTRIES = Object.keys(GALLERY_PLACES);
 
+// which website section a photo belongs to (API: GalleryAlbum)
+export const GALLERY_ALBUMS: [string, string][] = [
+  ["TRIPS", "Customer trips (gallery)"],
+  ["STAFF_TRIP", "Staff trip abroad (yearly staff benefit)"],
+  ["COMPANY_VISIT", "Company visit (directors' business visits)"],
+];
+
 // The list for one country, with places already used in the gallery added
 export function placesFor(country: string, used: { country: string | null; place: string | null }[] = []) {
   const known = GALLERY_PLACES[country] ?? [];

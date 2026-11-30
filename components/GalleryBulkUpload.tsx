@@ -3,7 +3,7 @@
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import { GALLERY_COUNTRIES, placesFor, tripYears } from "@/lib/gallery-places";
+import { GALLERY_ALBUMS, GALLERY_COUNTRIES, placesFor, tripYears } from "@/lib/gallery-places";
 import { photoLocation } from "@/lib/photo-location";
 import { shrinkImage } from "@/lib/shrink-image";
 
@@ -42,6 +42,8 @@ export default function GalleryBulkUpload({ used, initialCountry }: { used: Used
   const [caption, setCaption] = useState("");
   const [sharedTitle, setSharedTitle] = useState("");
   const [status, setStatus] = useState("PUBLISHED");
+  const [album, setAlbum] = useState("TRIPS");
+  const [videoUrl, setVideoUrl] = useState("");
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [nextId, setNextId] = useState(1);
 
@@ -190,6 +192,8 @@ export default function GalleryBulkUpload({ used, initialCountry }: { used: Used
         form.append("takenYearOnly", dateMode == "year" ? "true" : "false");
       }
       form.append("status", status);
+      form.append("album", album);
+      if (videoUrl.trim()) form.append("videoUrl", videoUrl.trim());
       try {
         const response = await fetch("/api/gallery", { method: "POST", body: form });
         const data = await response.json().catch(() => ({}));
@@ -215,6 +219,22 @@ export default function GalleryBulkUpload({ used, initialCountry }: { used: Used
 
   return (
     <form onSubmit={upload} className="card rise space-y-6 p-6">
+      <div className="grid gap-4 md:grid-cols-2">
+        <div>
+          <label htmlFor="gallery-album" className="label">Album *</label>
+          <select id="gallery-album" value={album} onChange={(event) => setAlbum(event.target.value)} className="input">
+            {GALLERY_ALBUMS.map(([value, label]) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
+          </select>
+          <p className="mt-1 text-xs text-slate-500">Staff trip abroad and Company visit photos show on the website&apos;s &quot;Staff trips abroad&quot; page (and in the gallery).</p>
+        </div>
+        <div>
+          <label htmlFor="gallery-video" className="label">Video link (optional)</label>
+          <input id="gallery-video" type="url" value={videoUrl} onChange={(event) => setVideoUrl(event.target.value)} maxLength={500} className="input" placeholder="https://www.youtube.com/watch?v=... or a Facebook video link" />
+          <p className="mt-1 text-xs text-slate-500">For a video: upload one photo as its cover and paste the YouTube or Facebook link here. It plays on the website.</p>
+        </div>
+      </div>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <div>
           <label htmlFor="gallery-country" className="label">Country (for all photos) *</label>

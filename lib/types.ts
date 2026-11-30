@@ -336,6 +336,8 @@ export interface GalleryPhoto {
   status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
   createdAt: string;
   src: string;
+  album?: "TRIPS" | "STAFF_TRIP" | "COMPANY_VISIT";
+  videoUrl?: string | null;
 }
 
 export interface Review {
