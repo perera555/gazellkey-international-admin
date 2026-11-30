@@ -351,9 +351,14 @@ export interface Review {
   removedReason: string | null;
   removedAt: string | null;
   createdAt: string;
-  customer: CustomerSummary;
+  customer: CustomerSummary | null; // null = added by staff (see authorName)
   tour: { id: string; slug: string; title: string } | null;
   removedBy: StaffName | null;
+  // a review a customer gave elsewhere, added by staff
+  authorName?: string | null;
+  authorPhoto?: string | null;
+  source?: string | null;
+  addedBy?: StaffName | null;
 }
 
 export interface ReviewSummary {

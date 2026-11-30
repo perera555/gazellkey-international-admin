@@ -59,9 +59,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/success-stories", label: "Visa success stories", privilege: "travel:cases", division: "TRAVEL" },
       { href: "/gallery", label: "Travel gallery", privilege: "catalogue:edit", division: "TRAVEL" },
       { href: "/reviews", label: "Customer reviews", privilege: "reviews:moderate" },
-      { href: "/catalogue/team", label: "Directors, managers & team", privilege: "content:edit" },
-      { href: "/catalogue/testimonials", label: "Testimonials", privilege: "content:edit" },
-    ],
+      { href: "/catalogue/team", label: "Directors, managers & team", privilege: "content:edit" },    ],
   },
   {
     title: "Administration",

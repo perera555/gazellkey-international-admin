@@ -4,6 +4,7 @@ import FilterBar from "@/components/FilterBar";
 import PageHeader, { ErrorNotice } from "@/components/PageHeader";
 import Pagination from "@/components/Pagination";
 import ReviewModeration from "@/components/ReviewModeration";
+import ReviewAddForm from "@/components/ReviewAddForm";
 import StatusBadge, { DivisionTag } from "@/components/StatusBadge";
 import { apiFetch, toQuery } from "@/lib/api";
 import { customerName, formatDate, formatDateTime } from "@/lib/format";
@@ -27,6 +28,7 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/reviews"
       </>
     );
   }
+  const canUpload = hasPrivilege(user, "content:edit"); // photo upload (team photo store)
   const { status, ok, body } = await apiFetch(
     `/api/reviews${toQuery(params, ["search", "status", "rating", "sort", "pageNumber"], { moderation: "true", pageSize: "20" })}`,
   );
@@ -43,13 +45,16 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/reviews"
       <PageHeader
         eyebrow="Website"
         title="Customer reviews"
-        description="Reviews appear on the website as soon as customers post them. Remove any that are abusive, spam or untrue."
+        description="Everything shown in &quot;What our customers say&quot; on the website: reviews customers write on the website, and praise they gave on Facebook, Google, WhatsApp or our previous website (added here with + Add a review). Remove any that are abusive, spam or untrue."
         actions={
-          summary && summary.count > 0 ? (
-            <span className="badge bg-white/15 text-white">
-              ★ {summary.average?.toFixed(1)} average · {summary.count} published
-            </span>
-          ) : undefined
+          <span className="flex flex-wrap items-center gap-3">
+            {summary && summary.count > 0 ? (
+              <span className="badge bg-white/15 text-white">
+                ★ {summary.average?.toFixed(1)} average · {summary.count} published
+              </span>
+            ) : null}
+            <ReviewAddForm canUpload={canUpload} />
+          </span>
         }
       />
 
@@ -65,7 +70,7 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/reviews"
       <FilterBar
         basePath="/reviews"
         searchParams={params}
-        searchPlaceholder="Words in the review, customer email"
+        searchPlaceholder="Words in the review, customer name or email"
         selects={[
           { name: "status", label: "Status", options: ["PUBLISHED", "HIDDEN"], labels: STATUS_LABELS },
           { name: "rating", label: "Stars", options: ["5", "4", "3", "2", "1"], labels: RATING_LABELS },
@@ -107,10 +112,22 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/reviews"
 
                 <p className="mt-2 text-sm whitespace-pre-line text-slate-700">{review.body}</p>
 
-                <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-500">
-                  <span>
-                    <span className="font-medium text-navy-900">{customerName(review.customer)}</span> · {review.customer.email}
-                  </span>
+                <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-slate-500">
+                  {review.customer ? (
+                    <span>
+                      <span className="font-medium text-navy-900">{customerName(review.customer)}</span> · {review.customer.email}
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-2">
+                      {review.authorPhoto ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={review.authorPhoto} alt="" className="h-7 w-7 rounded-full object-cover object-top" />
+                      ) : null}
+                      <span className="font-medium text-navy-900">{review.authorName}</span>
+                      <span className="badge bg-gold-100 text-gold-800">From {review.source}</span>
+                      {review.addedBy ? <span>added by {review.addedBy.firstName} {review.addedBy.lastName}</span> : null}
+                    </span>
+                  )}
                   {review.tour ? <span>Tour: {review.tour.title}</span> : null}
                   {review.tripDate ? <span>Travelled {formatDate(review.tripDate)}</span> : null}
                   <span>Posted {formatDateTime(review.createdAt)}</span>
@@ -123,7 +140,8 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/reviews"
                   </p>
                 ) : null}
 
-                <div className="mt-4">
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {review.customer == null ? <ReviewAddForm review={review} canUpload={canUpload} /> : null}
                   <ReviewModeration review={review} />
                 </div>
               </li>
