@@ -1127,6 +1127,76 @@ const team: CatalogueResource = {
   ],
 };
 
+// Ads & banners (/api/banners) shown on the website: home slider, a strip
+// above the footer of every page, and the announcement bar at the very top
+const BANNER_PLACEMENTS = opts(["HOME_SLIDER", "PAGE_STRIP", "TOP_BAR"], {
+  HOME_SLIDER: "Home page slider (big banner)",
+  PAGE_STRIP: "Ad strip above the footer (every page)",
+  TOP_BAR: "Announcement bar at the top (every page, text only)",
+});
+const PLACEMENT_SHORT: Record<string, string> = { HOME_SLIDER: "Home slider", PAGE_STRIP: "Ad strip", TOP_BAR: "Top bar" };
+
+const banners: CatalogueResource = {
+  key: "banners",
+  title: "Ads & banners",
+  singular: "banner",
+  description: "Promotions on the website: big banners in the home page slider, an ad strip above the footer on every page, and a one-line announcement bar at the very top. Set start and end dates and offers switch on and off by themselves.",
+  endpoint: "/api/banners",
+  path: "/catalogue/banners",
+  privilege: "content:edit",
+  color: "#E0A100",
+  listQuery: { all: "true" },
+  searchPlaceholder: "Title...",
+  addNote: "Choose where it shows, add a title, a picture and a link, then Save. Published banners appear on the website at once (between the start and end dates).",
+  remove: archive,
+  restore: restoreAsDraft,
+  titleOf: (item) => text(item.title),
+  filters: [
+    { name: "placement", label: "Where", options: ["HOME_SLIDER", "PAGE_STRIP", "TOP_BAR"], labels: PLACEMENT_SHORT },
+    listingStatusFilter,
+  ],
+  card: (item) => ({
+    image: text(item.image) || initialsImage(text(item.title)),
+    eyebrow: `${PLACEMENT_SHORT[text(item.placement)] ?? text(item.placement)}${text(item.sponsor) ? ` · Sponsored by ${text(item.sponsor)}` : ""}`,
+    details: [
+      text(item.text),
+      item.startsAt || item.endsAt
+        ? `Shows ${item.startsAt ? `from ${new Date(text(item.startsAt)).toLocaleDateString("en-GB")}` : ""} ${item.endsAt ? `until ${new Date(text(item.endsAt)).toLocaleDateString("en-GB")}` : ""}`.trim()
+        : "Shows all the time",
+      text(item.linkUrl) ? `Link: ${text(item.linkUrl)}` : "",
+    ],
+    price: text(item.buttonText),
+  }),
+  sections: [
+    {
+      title: "Banner",
+      fields: [
+        { name: "placement", label: "Where on the website", type: "select", options: BANNER_PLACEMENTS, required: true, defaultValue: "HOME_SLIDER", wide: true },
+        { name: "title", label: "Title", type: "text", required: true, wide: true, placeholder: "Cambodia tour - 10% off this December" },
+        { name: "text", label: "Short text", type: "textarea", nullable: true, wide: true, placeholder: "Angkor Wat, Phnom Penh and Siem Reap - 6 days with flights and hotels." },
+        { name: "image", label: "Picture (not used for the top bar)", type: "photo", wide: true, nullable: true, uploadTo: "/api/banners/images", help: "A wide picture looks best (about 1600 x 600). Without a picture the banner uses our navy and gold colours." },
+      ],
+    },
+    {
+      title: "Button and link",
+      fields: [
+        { name: "linkUrl", label: "Link", type: "text", nullable: true, placeholder: "/travel or https://...", help: "A page on our website like /travel, /shop or /jobs, or a full web address." },
+        { name: "buttonText", label: "Button text", type: "text", nullable: true, placeholder: "Book now" },
+        { name: "sponsor", label: "Sponsor / advertiser (paid ads)", type: "text", nullable: true, wide: true, placeholder: "e.g. Cinnamon Hotels", help: "For an ad another business pays for: the website shows \"Sponsored · <name>\" on it. Leave empty for our own offers." },
+      ],
+    },
+    {
+      title: "When and order",
+      fields: [
+        { name: "startsAt", label: "Show from (optional)", type: "datetime", nullable: true },
+        { name: "endsAt", label: "Show until (optional)", type: "datetime", nullable: true, help: "After this time the banner disappears by itself." },
+        { name: "sortOrder", label: "Order", type: "number", integer: true, defaultValue: "100", help: "Smaller numbers show first." },
+        { name: "status", label: "Status", type: "select", options: opts(PUBLISH_STATUS), defaultValue: "PUBLISHED", required: true, help: "Draft = saved but not on the website." },
+      ],
+    },
+  ],
+};
+
 export const CATALOGUE: CatalogueResource[] = [
   shopProducts,
   rentalItems,
@@ -1140,6 +1210,7 @@ export const CATALOGUE: CatalogueResource[] = [
   tradeResource("IMPORT"),
   tradeResource("EXPORT"),
   team,
+  banners,
 ];
 
 export function findCatalogue(key: string) {
