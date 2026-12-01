@@ -69,6 +69,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/documents", label: "Document approvals", privilege: "documents:approve", badge: "documents" },
       { href: "/suppliers", label: "Suppliers", privilege: "suppliers:read" },
       { href: "/users", label: "Users", privilege: "users:read" },
+      { href: "/backup", label: "Backup & restore", privilege: "users:edit" }, // administrators
     ],
   },
   {
