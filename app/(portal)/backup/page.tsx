@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import PageHeader from "@/components/PageHeader";
+import PageHeader, { ErrorNotice } from "@/components/PageHeader";
+import BackupList, { BackupInfo } from "@/components/BackupList";
+import { apiFetch } from "@/lib/api";
 import { requireStaff } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Backup" };
@@ -11,6 +13,8 @@ export default async function BackupPage() {
   if (user.role != "ADMIN") {
     redirect("/");
   }
+  const { ok, body } = await apiFetch("/api/admin/backups");
+  const backups: BackupInfo[] = ok ? body.data : [];
   return (
     <>
       <PageHeader
@@ -18,9 +22,13 @@ export default async function BackupPage() {
         title="Backup and restore"
         description="Keep a copy of all the website's data, and know how to go back to an earlier moment if something goes wrong."
       />
+      {/* daily backups: back up now, download, restore */}
+      <div className="mb-6">
+        {ok ? <BackupList backups={backups} /> : <ErrorNotice message={body.message ?? "Could not load the backups."} />}
+      </div>
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="card space-y-4 p-6">
-          <h2 className="heading-display text-xl">Download a backup</h2>
+          <h2 className="heading-display text-xl">Download today&apos;s data</h2>
           <p className="text-sm text-slate-600">
             One file with all the data: customers, orders, payments, members and points, gallery, success stories, reviews, team,
             banners and settings. Photos and videos stay safe in the file storage and are not in this file.
@@ -35,7 +43,11 @@ export default async function BackupPage() {
         </section>
 
         <section className="card space-y-3 p-6 text-sm text-slate-600">
-          <h2 className="heading-display text-xl">Restore (go back to an earlier moment)</h2>
+          <h2 className="heading-display text-xl">Go back to a moment within the last day (Neon)</h2>
+          <p>
+            For the saved daily backups use <b>Restore</b> in the list above. Neon can also turn the database back to an exact
+            minute of the recent past:
+          </p>
           <p>
             The database (Neon) keeps a history, so you can turn it back to how it was at any moment of the recent past - for
             example just before a mistake. This is safer than uploading a file here, because nothing can be overwritten by one
