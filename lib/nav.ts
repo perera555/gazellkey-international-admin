@@ -61,6 +61,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/reviews", label: "Customer reviews", privilege: "reviews:moderate" },
       { href: "/catalogue/team", label: "Directors, managers & team", privilege: "content:edit" },
       { href: "/catalogue/banners", label: "Ads & banners", privilege: "content:edit" },
+      { href: "/catalogue/branches", label: "Branches", privilege: "content:edit" },
     ],
   },
   {

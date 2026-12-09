@@ -1197,6 +1197,108 @@ const banners: CatalogueResource = {
   ],
 };
 
+// Branches (/api/branches): our offices in Sri Lanka and around the world,
+// shown on the website's Branches page (Sri Lanka first, then by country)
+const BRANCH_TYPES = opts(["HEAD_OFFICE", "BRANCH", "PARTNER"], {
+  HEAD_OFFICE: "Head office",
+  BRANCH: "Branch office",
+  PARTNER: "Partner / agent office",
+});
+const BRANCH_TYPE_SHORT: Record<string, string> = { HEAD_OFFICE: "Head office", BRANCH: "Branch", PARTNER: "Partner office" };
+const BRANCH_COUNTRIES = opts([
+  "Sri Lanka",
+  "United Arab Emirates",
+  "Qatar",
+  "Saudi Arabia",
+  "Kuwait",
+  "Oman",
+  "Bahrain",
+  "Maldives",
+  "India",
+  "Malaysia",
+  "Singapore",
+  "Japan",
+  "South Korea",
+  "Israel",
+  "Cyprus",
+  "Romania",
+  "Poland",
+  "Italy",
+  "United Kingdom",
+  "Australia",
+  "Canada",
+  "Other",
+], { Other: "Other (type it)" });
+
+const branches: CatalogueResource = {
+  key: "branches",
+  title: "Branches",
+  singular: "branch",
+  description: "Our offices in Sri Lanka and around the world, shown on the website's Branches page with address, phone, opening hours and a map. Sri Lankan branches show first, then the overseas offices by country.",
+  endpoint: "/api/branches",
+  path: "/catalogue/branches",
+  privilege: "content:edit",
+  color: "#0E7C86",
+  listQuery: { all: "true" },
+  searchPlaceholder: "Name, city or country...",
+  addNote: "Fill in the office details and click Save. Published branches appear on the website's Branches page at once.",
+  remove: archive,
+  restore: restoreAsDraft,
+  titleOf: (item) => text(item.name),
+  table: [
+    { header: "Branch", value: (item) => text(item.name), style: "title" },
+    { header: "Type", value: (item) => BRANCH_TYPE_SHORT[text(item.type)] ?? humanize(text(item.type)) },
+    { header: "City", value: (item) => text(item.city) },
+    { header: "Country", value: (item) => text(item.country) },
+    { header: "Phone", value: (item) => text(item.phone) || "-", style: "mono" },
+    { header: "Manager", value: (item) => text(item.managerName) || "-", style: "muted" },
+  ],
+  filters: [
+    { name: "type", label: "Type", options: ["HEAD_OFFICE", "BRANCH", "PARTNER"], labels: BRANCH_TYPE_SHORT },
+    listingStatusFilter,
+  ],
+  card: (item) => ({
+    image: text(item.photo) || initialsImage(text(item.city) || text(item.name)),
+    eyebrow: `${BRANCH_TYPE_SHORT[text(item.type)] ?? text(item.type)} · ${text(item.country)}`,
+    details: [text(item.city), text(item.address), text(item.phone), text(item.email)],
+    price: text(item.openingHours),
+  }),
+  sections: [
+    {
+      title: "Office",
+      fields: [
+        { name: "name", label: "Branch name", type: "text", required: true, wide: true, placeholder: "Kandy branch / Dubai office" },
+        { name: "type", label: "Type", type: "select", options: BRANCH_TYPES, required: true, defaultValue: "BRANCH" },
+        { name: "managerName", label: "Branch manager / person in charge", type: "text", nullable: true, placeholder: "Mr. Nimal Perera" },
+        { name: "country", label: "Country", type: "select", options: BRANCH_COUNTRIES, required: true, defaultValue: "Sri Lanka", help: "Not in the list? Choose Other and type it." },
+        { name: "countryOther", label: "Country (other)", type: "text", placeholder: "e.g. Germany", otherFor: { field: "country", value: "Other" } },
+        { name: "city", label: "City / town", type: "text", required: true, placeholder: "Kandy" },
+        { name: "address", label: "Address", type: "textarea", nullable: true, wide: true, placeholder: "No. 12, Peradeniya Road, Kandy" },
+        { name: "description", label: "Short introduction", type: "textarea", nullable: true, wide: true, placeholder: "Work visa and travel services for the Central Province." },
+        { name: "divisions", label: "Services at this office", type: "multi", options: DIVISION_OPTIONS, wide: true, help: "Tick what customers can do here. Leave all empty if the office does everything." },
+      ],
+    },
+    {
+      title: "Contact",
+      fields: [
+        { name: "phone", label: "Phone", type: "text", nullable: true, placeholder: "+94 81 234 5678" },
+        { name: "whatsapp", label: "WhatsApp", type: "text", nullable: true, placeholder: "+94 77 123 4567", help: "Shows a WhatsApp chat button." },
+        { name: "email", label: "Email", type: "email", nullable: true, placeholder: "kandy@gazellekey.com" },
+        { name: "openingHours", label: "Opening hours", type: "text", nullable: true, placeholder: "Mon - Sat, 8.30 am - 5.30 pm" },
+        { name: "mapUrl", label: "Google Maps link (optional)", type: "text", nullable: true, wide: true, placeholder: "https://maps.app.goo.gl/...", help: "In Google Maps click Share and copy the link. Without it, the map is found from the address." },
+      ],
+    },
+    {
+      title: "Website",
+      fields: [
+        { name: "photo", label: "Office photo", type: "photo", wide: true, nullable: true, uploadTo: "/api/branches/photos", help: "Optional. A wide photo of the office front looks best." },
+        { name: "sortOrder", label: "Order", type: "number", integer: true, defaultValue: "100", help: "Smaller numbers show first (the head office is 0)." },
+        { name: "status", label: "Status", type: "select", options: opts(PUBLISH_STATUS), defaultValue: "PUBLISHED", required: true, help: "Draft = saved but not on the website." },
+      ],
+    },
+  ],
+};
+
 export const CATALOGUE: CatalogueResource[] = [
   shopProducts,
   rentalItems,
@@ -1211,6 +1313,7 @@ export const CATALOGUE: CatalogueResource[] = [
   tradeResource("EXPORT"),
   team,
   banners,
+  branches,
 ];
 
 export function findCatalogue(key: string) {
