@@ -62,6 +62,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/catalogue/team", label: "Directors, managers & team", privilege: "content:edit" },
       { href: "/catalogue/banners", label: "Ads & banners", privilege: "content:edit" },
       { href: "/catalogue/branches", label: "Branches", privilege: "content:edit" },
+      { href: "/website-switches", label: "Show / hide on website", privilege: "content:edit" },
     ],
   },
   {
