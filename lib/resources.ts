@@ -1197,6 +1197,75 @@ const banners: CatalogueResource = {
   ],
 };
 
+// Partners (/api/partners): companies we work with, shown on the website's
+// Our partners page. Overseas agent offices are added under Branches instead.
+const PARTNER_CATEGORY_NAMES = [
+  "Airline",
+  "Hotel / resort",
+  "Tour operator / DMC",
+  "Travel insurance",
+  "University / college",
+  "Recruitment agency",
+  "Employer",
+  "Shipping / logistics",
+  "Bank / payment",
+  "Supplier",
+  "Other",
+];
+const PARTNER_CATEGORIES = PARTNER_CATEGORY_NAMES.map((name) => ({ value: name, label: name }));
+
+const partners: CatalogueResource = {
+  key: "partners",
+  title: "Partners",
+  singular: "partner",
+  description: "Companies we work with - airlines, hotels, tour operators, universities, recruitment agencies and others - shown on the website's Our partners page with their logo. Only add partners who have agreed to be named. Overseas agent offices go under Branches (type: Partner / agent office).",
+  endpoint: "/api/partners",
+  path: "/catalogue/partners",
+  privilege: "content:edit",
+  color: "#B8860B",
+  listQuery: { all: "true" },
+  searchPlaceholder: "Name, category or country...",
+  addNote: "Add the partner's name and logo and click Save. Published partners appear on the website's Our partners page at once. Only add partners who have agreed to be shown.",
+  remove: archive,
+  restore: restoreAsDraft,
+  titleOf: (item) => text(item.name),
+  table: [
+    { header: "Partner", value: (item) => text(item.name), style: "title" },
+    { header: "Category", value: (item) => text(item.category) },
+    { header: "Country", value: (item) => text(item.country) || "-" },
+    { header: "Featured", value: (item) => (item.featured ? "Yes" : "-"), style: "muted" },
+    { header: "Order", value: (item) => text(item.sortOrder), style: "muted" },
+  ],
+  filters: [listingStatusFilter],
+  card: (item) => ({
+    image: text(item.logo) || initialsImage(text(item.name)),
+    eyebrow: `${text(item.category)}${item.country ? ` · ${text(item.country)}` : ""}`,
+    details: [text(item.description), text(item.website)],
+    price: item.featured ? "Featured" : "",
+  }),
+  sections: [
+    {
+      title: "Partner",
+      fields: [
+        { name: "name", label: "Company name", type: "text", required: true, wide: true, placeholder: "e.g. ABC Hotels" },
+        { name: "category", label: "Category", type: "select", options: PARTNER_CATEGORIES, required: true, defaultValue: "Other" },
+        { name: "country", label: "Country", type: "text", nullable: true, placeholder: "e.g. United Arab Emirates" },
+        { name: "description", label: "Short introduction", type: "textarea", nullable: true, wide: true, placeholder: "What we do together, e.g. hotel bookings across the UAE." },
+        { name: "website", label: "Website link (optional)", type: "text", nullable: true, wide: true, placeholder: "https://www.example.com" },
+      ],
+    },
+    {
+      title: "Website",
+      fields: [
+        { name: "logo", label: "Logo", type: "photo", wide: true, nullable: true, uploadTo: "/api/partners/logos", help: "PNG with a transparent or white background looks best. Use the logo only with the partner's permission." },
+        { name: "featured", label: "Featured partner (shown first, larger)", type: "checkbox", wide: true },
+        { name: "sortOrder", label: "Order", type: "number", integer: true, defaultValue: "100", help: "Smaller numbers show first." },
+        { name: "status", label: "Status", type: "select", options: opts(PUBLISH_STATUS), defaultValue: "PUBLISHED", required: true, help: "Draft = saved but not on the website." },
+      ],
+    },
+  ],
+};
+
 // Branches (/api/branches): our offices in Sri Lanka and around the world,
 // shown on the website's Branches page (Sri Lanka first, then by country)
 const BRANCH_TYPES = opts(["HEAD_OFFICE", "BRANCH", "PARTNER"], {
@@ -1314,6 +1383,7 @@ export const CATALOGUE: CatalogueResource[] = [
   team,
   banners,
   branches,
+  partners,
 ];
 
 export function findCatalogue(key: string) {
