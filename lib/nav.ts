@@ -34,6 +34,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/rentals", label: "Rental bookings", privilege: "orders:read", division: "EVENTS", badge: "rentals" },
       { href: "/jobs/applications", label: "Job applications", privilege: "travel:cases", division: "TRAVEL", badge: "jobs" },
       { href: "/payments", label: "Payments", privilege: "payments:read" },
+      { href: "/requests", label: "Cancellations, refunds & complaints", privilege: "orders:read" },
     ],
   },
   {
@@ -61,6 +62,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/reviews", label: "Customer reviews", privilege: "reviews:moderate" },
       { href: "/catalogue/team", label: "Directors, managers & team", privilege: "content:edit" },
       { href: "/catalogue/banners", label: "Ads & banners", privilege: "content:edit" },
+      { href: "/policies", label: "Policies & terms", privilege: "content:edit" },
       { href: "/catalogue/branches", label: "Branches", privilege: "content:edit" },
       { href: "/website-switches", label: "Show / hide on website", privilege: "content:edit" },
     ],
@@ -72,6 +74,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/suppliers", label: "Suppliers", privilege: "suppliers:read" },
       { href: "/users", label: "Users", privilege: "users:read" },
       { href: "/backup", label: "Backup & restore", privilege: "users:edit" }, // administrators
+      { href: "/compliance", label: "Compliance checklist", privilege: "users:edit" }, // administrators
     ],
   },
   {

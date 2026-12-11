@@ -43,6 +43,11 @@ const TONES: Record<string, string> = {
   CLOSED_LOST: "bg-slate-200 text-slate-700",
   CANCELLED: "bg-slate-200 text-slate-700",
   REJECTED: "bg-red-100 text-red-800",
+  // customer requests (cancellation, refund, support, complaint)
+  OPEN: "bg-blue-100 text-blue-800",
+  IN_REVIEW: "bg-indigo-100 text-indigo-800",
+  RESOLVED: "bg-green-100 text-green-800",
+  CLOSED: "bg-slate-200 text-slate-700",
   EXPIRED: "bg-slate-200 text-slate-700",
   FAILED: "bg-red-100 text-red-800",
   BANNED: "bg-red-100 text-red-800",

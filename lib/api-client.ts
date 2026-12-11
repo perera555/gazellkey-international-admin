@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 // can show the API's "message" directly. A failed save or action (anything
 // but GET) also pops up an error toast, on every page.
 export async function apiRequest<T = { message?: string }>(
-  method: "GET" | "POST" | "PUT" | "DELETE",
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
   path: string,
   body?: unknown,
 ): Promise<{ ok: boolean; status: number; data: T & { message?: string } }> {
