@@ -190,7 +190,7 @@ export interface Enquiry {
   assignedTo?: StaffName | null;
 }
 
-export type AppointmentStatus = "REQUESTED" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
+export type AppointmentStatus = "REQUESTED" | "CONFIRMED" | "REJECTED" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
 export type AppointmentMode = "IN_PERSON" | "PHONE" | "VIDEO";
 
 export interface Appointment {

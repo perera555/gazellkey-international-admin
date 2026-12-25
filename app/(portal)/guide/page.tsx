@@ -110,12 +110,12 @@ const SECTIONS: Section[] = [
     id: "appointments",
     group: "Daily work",
     title: "Appointments",
-    intro: "Customers book office visits, phone calls and video calls on the website. Staff confirm them here.",
+    intro: "Customers book office visits, phone calls and video calls on the website. An administrator approves them here.",
     steps: [
       <>Customers book on the website under <b>Book appointment</b>: they pick a division, a type (office visit, phone or video call) and a free time. Booking hours are <b>Monday to Saturday, 09:00 - 17:00 Sri Lanka time, in 30-minute slots</b>. Each division has its own slots.</>,
-      <>A new booking arrives as <b>Requested</b>. You get an SMS and a yellow <b>“To confirm”</b> event in Google Calendar (once set up).</>,
+      <>A new booking arrives as <b>Pending approval</b>. The team gets an email and an SMS (once set up). It is not in Google Calendar yet.</>,
       <>Open <Link href="/appointments">Appointments</Link> and click the booking. Under <b>Staff, place and notes</b> choose the staff member, the office address or the video link, and add internal notes (customers never see them).</>,
-      <>Click <b>Confirm appointment</b>. The customer is emailed, and the calendar event turns <b>green</b> with reminders 1 day, 1 hour and 15 minutes before.</>,
+      <>An <b>administrator</b> clicks <b>Approve appointment</b> (or <b>Reject</b>, or sets a new time under <b>Reschedule</b>). Only after approval is the appointment confirmed: the customer and the team are emailed, and it is added to Google Calendar with reminders 1 day, 1 hour and 15 minutes before.</>,
       <>Need another time? Use <b>Reschedule</b>. Afterwards mark it <b>Mark completed</b> or <b>No-show</b>, or cancel it with a reason the customer will see.</>,
     ],
     tips: [
@@ -416,7 +416,7 @@ ADMIN_URL="http://localhost:3001"`}</Code>
     id: "google-calendar",
     group: "Setup",
     title: "Google Calendar reminders",
-    intro: "Bookings appear in the office calendar (yellow = to confirm, green = confirmed) and each enquiry adds a red “Reply to enquiry” note. The Google Calendar app on staff phones shows the reminders.",
+    intro: "Bookings appear in the office calendar (only after an administrator approves them) and each enquiry adds a red “Reply to enquiry” note. The Google Calendar app on staff phones shows the reminders.",
     steps: [
       <>Go to <b>console.cloud.google.com</b>, sign in with the Gazellekey Google account and create a project (e.g. “Gazellekey website”).</>,
       <>Search for <b>Google Calendar API</b> and click <b>Enable</b>.</>,
@@ -447,7 +447,7 @@ GOOGLE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\\n...\\n-----END PRIVATE KEY----
     intro: "Check everything works before you rely on it.",
     steps: [
       <>Open the <b>website</b>, sign in with a customer account (or a private browser window) and book an appointment under <b>Book appointment</b>.</>,
-      <>Within seconds the office phone should get the SMS, and the yellow <b>To confirm</b> event appears in Google Calendar.</>,
+      <>Within seconds the office phone should get the SMS and the team mailboxes the email. Approve the booking: the event appears in Google Calendar.</>,
       <>Send an enquiry from any contact form: you get an SMS, and about 5 minutes later the calendar app pops up <b>Reply to enquiry</b>.</>,
       <>Cancel the test booking afterwards. If nothing arrives, check the terminal running the API - it prints the reason (e.g. a wrong API key).</>,
     ],

@@ -56,7 +56,7 @@ export default async function DashboardPage() {
     ...(seesAppointments
       ? [
           {
-            label: "Appointments to confirm",
+            label: "Appointments to approve",
             value: counts.appointmentsToConfirm,
             href: "/appointments?status=REQUESTED",
             tone: counts.appointmentsToConfirm > 0 ? "from-[#ecd27a] to-gold-500 text-navy-950" : "from-white to-white",

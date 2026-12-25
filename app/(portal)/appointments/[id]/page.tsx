@@ -6,6 +6,7 @@ import PageHeader from "@/components/PageHeader";
 import StatusBadge, { DIVISION_COLOURS, DivisionTag } from "@/components/StatusBadge";
 import { apiGet, apiGetOne } from "@/lib/api";
 import {
+  APPOINTMENT_STATUS_LABELS,
   customerName,
   formatAppointmentTime,
   formatDateTime,
@@ -25,6 +26,7 @@ export default async function AppointmentPage({ params }: PageProps<"/appointmen
     requireStaff(),
   ]);
   const canEdit = hasPrivilege(user, "appointments:edit");
+  const isAdmin = user.role == "ADMIN"; // only admins approve, reject and reschedule
   const staff = canEdit ? await apiGet<StaffName[]>(`/api/appointments/${appointment.id}/assignees`) : null;
   const isActive = appointment.status == "REQUESTED" || appointment.status == "CONFIRMED";
   const minutes = Math.round(
@@ -39,14 +41,14 @@ export default async function AppointmentPage({ params }: PageProps<"/appointmen
         description={`${formatAppointmentTime(appointment.startAt)} - ${formatOfficeClock(appointment.endAt)} (Sri Lanka) · ${MODE_LABELS[appointment.mode]}`}
         color={DIVISION_COLOURS[appointment.division]}
         back={{ href: "/appointments", label: "Appointments" }}
-        actions={<StatusBadge value={appointment.status} />}
+        actions={<StatusBadge value={appointment.status} label={APPOINTMENT_STATUS_LABELS[appointment.status]} />}
       />
 
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
         <div className="space-y-6">
           {canEdit && (
             <Panel title="Actions">
-              <StatusActions appointment={appointment} />
+              <StatusActions appointment={appointment} isAdmin={isAdmin} />
             </Panel>
           )}
 
@@ -87,7 +89,7 @@ export default async function AppointmentPage({ params }: PageProps<"/appointmen
                 </Field>
               )}
               <Field label="Booked">{formatDateTime(appointment.createdAt)}</Field>
-              {appointment.cancelReason && <Field label="Cancel reason">{appointment.cancelReason}</Field>}
+              {appointment.cancelReason && <Field label={appointment.status == "REJECTED" ? "Reject reason" : "Cancel reason"}>{appointment.cancelReason}</Field>}
             </dl>
             {appointment.message && (
               <div className="mt-5 rounded-xl bg-navy-50 p-4 text-sm whitespace-pre-line text-slate-700">
@@ -103,8 +105,8 @@ export default async function AppointmentPage({ params }: PageProps<"/appointmen
             )}
           </Panel>
 
-          {canEdit && isActive && (
-            <Panel title="Reschedule" text="The customer is emailed the new time. Other appointments of the division cannot overlap.">
+          {isAdmin && isActive && (
+            <Panel title="Reschedule" text="The customer is emailed the new time and Google Calendar is updated. A pending request still has to be approved. Other appointments of the division cannot overlap.">
               <RescheduleForm appointment={appointment} />
             </Panel>
           )}

@@ -26,23 +26,30 @@ function ErrorText({ text }: { text: string }) {
   ) : null;
 }
 
-// Confirm / complete / no-show / cancel buttons for the current status
-export function StatusActions({ appointment }: { appointment: Appointment }) {
+// Approve / reject (admins only), then complete / no-show / cancel
+export function StatusActions({ appointment, isAdmin }: { appointment: Appointment; isAdmin: boolean }) {
   const path = `/api/appointments/${appointment.id}`;
 
   if (appointment.status == "REQUESTED") {
+    if (!isAdmin) {
+      return (
+        <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          Waiting for approval. Only an administrator can approve, reject or reschedule this appointment.
+        </p>
+      );
+    }
     return (
       <div className="flex flex-wrap gap-3">
         <ConfirmAction
           tone="gold"
-          label="Confirm appointment"
-          title="Confirm this appointment?"
-          message="The customer gets a confirmation email with an 'Add to Google Calendar' link, and the appointment is added to the company calendar."
+          label="Approve appointment"
+          title="Approve this appointment?"
+          message="The status becomes Confirmed, the customer and the team are emailed, and the appointment is added to the company Google Calendar."
           method="PUT"
           path={path}
           body={{ status: "CONFIRMED" }}
         />
-        <CancelButton appointmentId={appointment.id} />
+        <EndButton appointmentId={appointment.id} status="REJECTED" />
       </div>
     );
   }
@@ -68,7 +75,7 @@ export function StatusActions({ appointment }: { appointment: Appointment }) {
           path={path}
           body={{ status: "NO_SHOW" }}
         />
-        <CancelButton appointmentId={appointment.id} />
+        <EndButton appointmentId={appointment.id} status="CANCELLED" />
       </div>
     );
   }
@@ -76,42 +83,65 @@ export function StatusActions({ appointment }: { appointment: Appointment }) {
   return <p className="text-sm text-slate-500">This appointment is finished. Book a new one if needed.</p>;
 }
 
-function CancelButton({ appointmentId }: { appointmentId: string }) {
+const END_TEXTS = {
+  REJECTED: {
+    button: "Reject",
+    title: "Reject this appointment?",
+    text: "The customer is emailed with your reason, and the time becomes free again.",
+    placeholder: "e.g. We are closed that day - please choose another time.",
+    keep: "Go back",
+    busy: "Rejecting...",
+    done: "Appointment rejected",
+  },
+  CANCELLED: {
+    button: "Cancel appointment",
+    title: "Cancel this appointment?",
+    text: "The customer is emailed with your reason and the event is removed from Google Calendar.",
+    placeholder: "e.g. Our consultant is unavailable - please book another time.",
+    keep: "Keep it",
+    busy: "Cancelling...",
+    done: "Appointment cancelled",
+  },
+};
+
+// Reject a request or cancel an approved appointment: both need a reason
+function EndButton({ appointmentId, status }: { appointmentId: string; status: "REJECTED" | "CANCELLED" }) {
+  const texts = END_TEXTS[status];
   const dialog = useRef<HTMLDialogElement>(null);
   const saved = useSaved();
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  async function cancel(event: FormEvent) {
+  async function end(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
     setError("");
     const result = await apiRequest("PUT", `/api/appointments/${appointmentId}`, {
-      status: "CANCELLED",
+      status: status,
       cancelReason: reason.trim(),
     });
     setBusy(false);
     if (!result.ok) {
-      setError(result.data.message ?? "Could not cancel.");
+      setError(result.data.message ?? "Something went wrong.");
       return;
     }
     dialog.current?.close();
-    saved("Appointment cancelled");
+    saved(texts.done);
   }
 
   return (
     <>
       <button type="button" className="btn-danger" onClick={() => dialog.current?.showModal()}>
-        Cancel appointment
+        {texts.button}
       </button>
       <dialog ref={dialog} className="modal" aria-labelledby="cancel-title">
-        <form onSubmit={cancel} className="card space-y-4 p-6">
+        <form onSubmit={end} className="card space-y-4 p-6">
           <h2 id="cancel-title" className="heading-display text-xl">
-            Cancel this appointment?
+            {texts.title}
           </h2>
           <p className="text-sm text-slate-600">
-            The customer is emailed with your reason and the event is removed from Google Calendar.
+            {texts.text}
           </p>
           <div>
             <label htmlFor="cancel-reason" className="label">
@@ -125,16 +155,16 @@ function CancelButton({ appointmentId }: { appointmentId: string }) {
               className="input"
               value={reason}
               onChange={(event) => setReason(event.target.value)}
-              placeholder="e.g. Our consultant is unavailable - please book another time."
+              placeholder={texts.placeholder}
             />
           </div>
           <ErrorText text={error} />
           <div className="flex justify-end gap-3">
             <button type="button" onClick={() => dialog.current?.close()} className="btn-outline">
-              Keep it
+              {texts.keep}
             </button>
             <button type="submit" disabled={busy} className="btn-danger-solid">
-              {busy ? "Cancelling..." : "Cancel appointment"}
+              {busy ? texts.busy : texts.button}
             </button>
           </div>
         </form>
@@ -379,7 +409,7 @@ export function CalendarPanel({ appointment, canEdit }: { appointment: Appointme
   } else {
     state = (
       <p className="text-sm text-slate-600">
-        {wantsEvent ? "Not in the calendar yet." : "Added to the company calendar when it is confirmed."}
+        {wantsEvent ? "Not in the calendar yet." : "Added to the company calendar only after an administrator approves it."}
       </p>
     );
   }

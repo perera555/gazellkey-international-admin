@@ -7,6 +7,7 @@ import Pagination from "@/components/Pagination";
 import StatusBadge, { DivisionTag } from "@/components/StatusBadge";
 import { apiGet, toQuery } from "@/lib/api";
 import {
+  APPOINTMENT_STATUS_LABELS,
   customerName,
   formatAppointmentTime,
   formatOfficeClock,
@@ -18,7 +19,7 @@ import { Appointment } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Appointments" };
 
-const STATUSES = ["REQUESTED", "CONFIRMED", "COMPLETED", "CANCELLED", "NO_SHOW"];
+const STATUSES = ["REQUESTED", "CONFIRMED", "REJECTED", "COMPLETED", "CANCELLED", "NO_SHOW"];
 const MODES = ["IN_PERSON", "PHONE", "VIDEO"];
 
 // Opens on upcoming appointments, soonest first. "When: All dates" shows history.
@@ -34,10 +35,10 @@ export default async function AppointmentsPage({ searchParams }: PageProps<"/app
       <PageHeader
         eyebrow="Sales"
         title="Appointments"
-        description="Office visits, phone and video calls booked by customers. New requests (yellow) and confirmed ones (green) are added to the company Google Calendar."
+        description="Office visits, phone and video calls booked by customers. New requests wait for an administrator; approved ones are added to the company Google Calendar."
         actions={
           <Link href="/appointments?status=REQUESTED" className="btn-gold">
-            Waiting for confirmation
+            Pending approval
           </Link>
         }
       />
@@ -48,7 +49,7 @@ export default async function AppointmentsPage({ searchParams }: PageProps<"/app
         selects={[
           { name: "upcoming", label: "When", options: ["true"], labels: { true: "Upcoming" }, allLabel: "All dates" },
           { name: "division", label: "Division", options: DIVISIONS },
-          { name: "status", label: "Status", options: STATUSES },
+          { name: "status", label: "Status", options: STATUSES, labels: APPOINTMENT_STATUS_LABELS },
           { name: "mode", label: "Type", options: MODES, labels: MODE_LABELS },
           {
             name: "assignedTo",
@@ -102,7 +103,8 @@ export default async function AppointmentsPage({ searchParams }: PageProps<"/app
                 ),
               },
               { header: "Division", cell: (row) => <DivisionTag division={row.division} /> },
-              { header: "Status", cell: (row) => <StatusBadge value={row.status} /> },
+              { header: "Status", cell: (row) => <StatusBadge value={row.status} label={APPOINTMENT_STATUS_LABELS[row.status]} /> },
+              { header: "Google Calendar", cell: (row) => <CalendarState appointment={row} /> },
               {
                 header: "Assigned to",
                 cell: (row) =>
@@ -118,5 +120,24 @@ export default async function AppointmentsPage({ searchParams }: PageProps<"/app
         <ErrorNotice message={result.message} />
       )}
     </>
+  );
+}
+
+// Is the appointment in the company calendar? The error is on the detail page too.
+function CalendarState({ appointment }: { appointment: Appointment }) {
+  if (appointment.calendarError) {
+    return (
+      <span title={appointment.calendarError} className="text-sm font-medium text-red-700">
+        Sync failed
+      </span>
+    );
+  }
+  if (appointment.googleEventId) {
+    return <span className="text-sm text-green-800">✓ Synced</span>;
+  }
+  return (
+    <span className="text-sm text-slate-400">
+      {appointment.status == "CONFIRMED" ? "Not synced" : appointment.status == "REQUESTED" ? "After approval" : "-"}
+    </span>
   );
 }

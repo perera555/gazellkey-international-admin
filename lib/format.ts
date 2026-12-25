@@ -99,6 +99,11 @@ export function fromOfficeInput(value: string) {
   return new Date(`${value}:00${OFFICE_UTC_OFFSET}`).toISOString();
 }
 
+// The database calls a new appointment REQUESTED; staff see what it waits for
+export const APPOINTMENT_STATUS_LABELS: Record<string, string> = {
+  REQUESTED: "Pending approval",
+};
+
 // "AWAITING_CUSTOMER" -> "Awaiting customer"
 export function humanize(value: string | null | undefined) {
   if (!value) {
