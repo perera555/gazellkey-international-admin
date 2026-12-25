@@ -103,8 +103,26 @@ export default async function AppointmentsPage({ searchParams }: PageProps<"/app
                 ),
               },
               { header: "Division", cell: (row) => <DivisionTag division={row.division} /> },
-              { header: "Status", cell: (row) => <StatusBadge value={row.status} label={APPOINTMENT_STATUS_LABELS[row.status]} /> },
+              {
+                header: "Status",
+                cell: (row) => (
+                  <Link href={`/appointments/${row.id}`} className="hover:underline">
+                    <StatusBadge value={row.status} label={APPOINTMENT_STATUS_LABELS[row.status]} />
+                  </Link>
+                ),
+              },
               { header: "Google Calendar", cell: (row) => <CalendarState appointment={row} /> },
+              {
+                header: "Open",
+                cell: (row) => (
+                  <Link
+                    href={`/appointments/${row.id}`}
+                    className={`${row.status == "REQUESTED" ? "btn-gold" : "btn-outline"} btn-sm whitespace-nowrap`}
+                  >
+                    {row.status == "REQUESTED" ? "Review" : "View"}
+                  </Link>
+                ),
+              },
               {
                 header: "Assigned to",
                 cell: (row) =>
