@@ -218,6 +218,7 @@ export interface Appointment {
   calendarSyncedAt?: string | null;
   calendarError?: string | null;
   calendarEnabled?: boolean;
+  calendarMissing?: string[]; // names of the settings the API still needs
   googleCalendarUrl?: string;
 }
 

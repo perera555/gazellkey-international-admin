@@ -386,8 +386,9 @@ export function CalendarPanel({ appointment, canEdit }: { appointment: Appointme
   if (!appointment.calendarEnabled) {
     state = (
       <p className="text-sm text-slate-600">
-        The company calendar is not connected yet. Add the <code className="text-xs">GOOGLE_*</code> settings to
-        the backend <code className="text-xs">.env</code> to copy confirmed appointments automatically.
+        The company calendar is not connected yet. Add{" "}
+        <code className="text-xs">{appointment.calendarMissing?.join(", ") || "the GOOGLE_* settings"}</code> to the API
+        project (<b>gazellekey-api</b> on Vercel, not the website or admin project) and redeploy it.
       </p>
     );
   } else if (appointment.calendarError) {

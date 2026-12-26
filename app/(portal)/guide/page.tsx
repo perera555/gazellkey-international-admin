@@ -423,7 +423,7 @@ ADMIN_URL="http://localhost:3001"`}</Code>
       <>Open <b>IAM &amp; Admin → Service accounts → Create service account</b> (any name). Open it, go to <b>Keys → Add key → JSON</b>. A file downloads - keep it private.</>,
       <>Open <b>Google Calendar</b> on a computer → your office calendar → <b>Settings and sharing → Share with specific people</b>. Add the <b>client_email</b> from the JSON file with permission <b>Make changes to events</b>.</>,
       <>On the same settings page, copy the <b>Calendar ID</b> (under “Integrate calendar”).</>,
-      <>Add these lines to the settings file and restart the API:</>,
+      <>Add these lines to the <b>API</b> project (on Vercel: <b>gazellekey-api</b> → Settings → Environment Variables, not the website or admin project) and redeploy it:</>,
     ],
     extra: (
       <>
