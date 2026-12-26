@@ -271,6 +271,40 @@ export interface Payment {
   order: { id: string; reference: string; division: Division; total: string };
 }
 
+// Bank transfer with the customer's slip (GET /api/bank-transfers)
+export interface BankTransfer extends Omit<Payment, "order"> {
+  slipDocumentId: string | null;
+  slipSubmittedAt: string | null;
+  transferDate: string | null;
+  reviewedAt: string | null;
+  rejectionReason: string | null;
+  confirmedBy: StaffName | null;
+  order: Payment["order"] & { status: string };
+}
+
+export interface BankTransferDetail extends Omit<BankTransfer, "order"> {
+  order: { division: Division };
+  // every order this one transfer pays
+  payments: {
+    id: string;
+    reference: string;
+    amount: string;
+    status: string;
+    order: {
+      id: string;
+      reference: string;
+      division: Division;
+      status: string;
+      total: string;
+      amountPaid: string;
+      items: { id: string; description: string; quantity: string; unit: string; lineTotal: string }[];
+    };
+  }[];
+  slips: { id: string; fileName: string; mimeType: string; size: number; createdAt: string }[]; // newest first
+  alsoUsedFor: { id: string; reference: string; status: string }[]; // the same file on other payments
+  history: { id: string; action: string; details: { reason?: string; bankReference?: string } | null; createdAt: string; user: StaffName | null }[];
+}
+
 export interface User {
   id: string;
   email: string;
@@ -311,6 +345,7 @@ export interface DashboardData {
     quotesAwaitingReply: number;
     activeOrders: number;
     paymentsToConfirm: number;
+    slipsToApprove?: number;
     delayedShipments: number;
     appointmentsToConfirm: number;
   };

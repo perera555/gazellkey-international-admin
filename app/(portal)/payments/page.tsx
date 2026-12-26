@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import DataTable from "@/components/DataTable";
 import FilterBar from "@/components/FilterBar";
 import PageHeader, { ErrorNotice } from "@/components/PageHeader";
@@ -11,7 +12,7 @@ import { Payment } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Payments" };
 
-const STATUSES = ["PENDING", "PAID", "FAILED", "PARTIALLY_REFUNDED", "REFUNDED"];
+const STATUSES = ["PENDING", "REJECTED", "PAID", "FAILED", "PARTIALLY_REFUNDED", "REFUNDED"];
 const METHODS = ["BANK_TRANSFER", "CASH", "CARD_ONLINE", "OTHER"];
 const RECEIPT_STATUSES = ["PAID", "PARTIALLY_REFUNDED", "REFUNDED"];
 
@@ -29,7 +30,8 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/payment
       <PageHeader
         eyebrow="Sales"
         title="Payments"
-        description="Card payments (PayHere, Stripe) are confirmed automatically and paid out to the bank account set in that gateway's account. Bank transfers (shop orders show their CHK reference) and cash wait for Finance to confirm them once the money is in the bank."
+        description="Card payments (PayHere, Stripe) are confirmed automatically and paid out to the bank account set in that gateway's account. Bank transfers are approved by an administrator under Bank transfer slips."
+        actions={<Link href="/bank-transfers" className="btn-gold">Bank transfer slips</Link>}
       />
       <FilterBar
         basePath="/payments"
@@ -46,7 +48,13 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/payment
             rows={result.data}
             empty="No payments match these filters."
             columns={[
-              { header: "Reference", cell: (row) => <span className="font-medium text-navy-900">{row.reference}</span> },
+              { header: "Reference", cell: (row) =>
+                row.method == "BANK_TRANSFER" && !row.provider ? (
+                  <Link href={`/bank-transfers/${row.id}`} className="font-medium text-navy-900 underline">{row.reference}</Link>
+                ) : (
+                  <span className="font-medium text-navy-900">{row.reference}</span>
+                ),
+              },
               { header: "Customer", cell: (row) => customerName(row.customer) },
               {
                 header: "Order",

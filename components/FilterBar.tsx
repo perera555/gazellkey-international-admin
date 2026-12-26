@@ -16,17 +16,22 @@ export default function FilterBar({
   searchParams,
   searchPlaceholder,
   selects = [],
+  keep = {},
 }: {
   basePath: string;
   searchParams: Record<string, string | string[] | undefined>;
   searchPlaceholder?: string;
   selects?: SelectFilter[];
+  keep?: Record<string, string>; // sent along unchanged, e.g. the open tab
 }) {
   const current = (name: string) =>
     typeof searchParams[name] == "string" ? (searchParams[name] as string) : "";
 
   return (
     <form action={basePath} className="card rise mb-6 flex flex-wrap items-end gap-3 p-4">
+      {Object.entries(keep).map(([name, value]) => (
+        <input key={name} type="hidden" name={name} value={value} />
+      ))}
       {searchPlaceholder && (
         <div className="min-w-56 flex-1">
           <label htmlFor="search" className="label">

@@ -67,6 +67,16 @@ export default async function DashboardPage() {
     { label: "Assigned to me", value: counts.myEnquiries, href: "/enquiries", tone: "from-white to-white" },
     { label: "Quotes awaiting reply", value: counts.quotesAwaitingReply, href: "/quotations?status=SENT", tone: "from-white to-white" },
     { label: "Active orders", value: counts.activeOrders, href: "/orders", tone: "from-white to-white" },
+    ...(hasPrivilege(user, "payments:read")
+      ? [
+          {
+            label: "Payment slips to approve",
+            value: counts.slipsToApprove ?? 0,
+            href: "/bank-transfers",
+            tone: (counts.slipsToApprove ?? 0) > 0 ? "from-[#ecd27a] to-gold-500 text-navy-950" : "from-white to-white",
+          },
+        ]
+      : []),
     { label: "Payments to confirm", value: counts.paymentsToConfirm, href: "/payments?status=PENDING", tone: "from-[#ecd27a] to-gold-500 text-navy-950" },
     { label: "Delayed shipments", value: counts.delayedShipments, tone: counts.delayedShipments > 0 ? "from-red-500 to-red-700 text-white" : "from-white to-white" },
   ];
@@ -75,7 +85,7 @@ export default async function DashboardPage() {
     <>
       {header}
 
-      <div className={`grid grid-cols-2 gap-4 md:grid-cols-4 ${stats.length > 7 ? "xl:grid-cols-8" : "xl:grid-cols-7"}`}>
+      <div className={`grid grid-cols-2 gap-4 md:grid-cols-4 ${stats.length > 8 ? "xl:grid-cols-5" : stats.length > 7 ? "xl:grid-cols-8" : "xl:grid-cols-7"}`}>
         {stats.map((stat, index) => {
           const body = (
             <div className={`card h-full bg-linear-to-b p-4 ${stat.tone}`}>

@@ -30,7 +30,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
       <PageHeader
         eyebrow="Sales"
         title="Orders & bookings"
-        description="A customer's order (accepted quotation or event booking) waits as Pending until an admin approves or cancels it. The customer is emailed either way. Online shop orders become Confirmed as soon as the card payment is confirmed, or when Finance confirms the bank transfer."
+        description="A customer's order (accepted quotation or event booking) waits as Pending until an admin approves or cancels it. The customer is emailed either way. Online shop orders become Confirmed as soon as the card payment is confirmed, or when an administrator approves the bank transfer slip."
         actions={
           <Link href={waitingOnly ? "/orders" : "/orders?status=PENDING"} className={waitingOnly ? "btn-glass" : "btn-gold"}>
             {waitingOnly ? "Show all orders" : "Waiting for approval"}
@@ -74,7 +74,12 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
                       header: "Approval",
                       className: "text-right",
                       cell: (row: Order) =>
-                        row.status == "PENDING" ? (
+                        row.status == "PENDING" && row.details?.source == "ONLINE_SHOP" ? (
+                          // released by its payment, not by hand
+                          <Link href={`/bank-transfers?view=ALL&search=${encodeURIComponent(row.reference)}`} className="btn-outline btn-sm">
+                            Check payment
+                          </Link>
+                        ) : row.status == "PENDING" ? (
                           <div className="flex justify-end gap-2">
                             <ApproveCancel
                               title={`order ${row.reference}`}

@@ -26,18 +26,19 @@ export default async function PortalLayout({ children }: LayoutProps<"/">) {
     const result = await apiGet<unknown[]>(path);
     return result.ok ? (result.pagination?.totalCount ?? 0) : 0;
   };
-  const [documents, orders, rentals, jobs] = await Promise.all([
+  const [documents, orders, rentals, jobs, transfers] = await Promise.all([
     waiting(visible.some((item) => item.badge == "documents"), "/api/documents/approvals?approval=PENDING&pageSize=1"),
     waiting(visible.some((item) => item.badge == "orders"), "/api/orders?status=PENDING&pageSize=1"),
     waiting(visible.some((item) => item.badge == "rentals"), "/api/rentals/bookings?status=REQUESTED&pageSize=1"),
     waiting(visible.some((item) => item.badge == "jobs"), "/api/jobs/applications?status=APPLIED&pageSize=1"),
+    waiting(visible.some((item) => item.badge == "transfers"), "/api/bank-transfers?view=WAITING&pageSize=1"),
   ]);
 
   const initials = `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase();
 
   return (
     <div className="min-h-screen">
-      <Sidebar groups={groups} badges={{ documents: documents, orders: orders, rentals: rentals, jobs: jobs }} />
+      <Sidebar groups={groups} badges={{ documents: documents, orders: orders, rentals: rentals, jobs: jobs, transfers: transfers }} />
       <div className="lg:pl-64">
         <div className="sticky top-0 z-30 flex flex-wrap items-center justify-end gap-4 border-b border-slate-200/70 bg-white/80 px-4 py-3 shadow-[0_8px_24px_-20px_rgb(11_21_48/0.5)] backdrop-blur-xl backdrop-saturate-150 sm:px-8">
           <Link href="/guide" className="btn-outline btn-sm" title="User guide">
