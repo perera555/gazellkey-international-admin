@@ -1200,7 +1200,7 @@ const banners: CatalogueResource = {
   ],
 };
 
-// Festival wishes (/api/wishes): greeting cards at the top of the home page,
+// Festival wishes (/api/wishes): greeting cards under the home page's main photo,
 // each on its own day only (Sri Lanka time)
 const WISH_KINDS: Record<string, string> = { NEW_YEAR: "New Year", POYA: "Poya day", TAMIL: "Tamil festival", OTHER: "Other" };
 const WISH_STATUS: Record<string, string> = { PUBLISHED: "Shows on its day", DRAFT: "Hidden", ARCHIVED: "Deleted (archived)" };
@@ -1209,7 +1209,7 @@ const wishes: CatalogueResource = {
   key: "wishes",
   title: "Wishes",
   singular: "wish",
-  description: "Greeting cards at the top of the website's home page for New Year, Poya days, Tamil festivals and other special days. Each card shows on its own day only (Sri Lanka time) and goes away by itself at midnight. Click Hide to take one off at any time.",
+  description: "Greeting cards under the main photo on the website's home page for New Year, Poya days, Tamil festivals and other special days. Each card shows on its own day only (Sri Lanka time) and goes away by itself at midnight. Click Hide to take one off at any time.",
   endpoint: "/api/wishes",
   path: "/catalogue/wishes",
   privilege: "content:edit",
