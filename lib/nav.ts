@@ -9,7 +9,7 @@ export interface NavItem {
   privilege?: string;
   division?: Division;
   color?: string;
-  badge?: "documents" | "orders" | "rentals" | "jobs" | "transfers"; // shows how many are waiting for approval
+  badge?: "documents" | "orders" | "rentals" | "jobs" | "transfers" | "giftcards"; // shows how many are waiting for approval
 }
 
 export interface NavGroup {
@@ -29,6 +29,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/appointments", label: "Appointments", privilege: "appointments:read" },
       { href: "/customers", label: "Customers", privilege: "customers:read" },
       { href: "/members", label: "Members & points", privilege: "customers:read" },
+      { href: "/gift-cards", label: "Gift cards", privilege: "customers:read", badge: "giftcards" },
       { href: "/quotations", label: "Quotations", privilege: "quotations:read" },
       { href: "/orders", label: "Orders & bookings", privilege: "orders:read", badge: "orders" },
       { href: "/rentals", label: "Rental bookings", privilege: "orders:read", division: "EVENTS", badge: "rentals" },

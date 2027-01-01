@@ -19,7 +19,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
       <PageHeader
         eyebrow="Sales"
         title="Members & points"
-        description="Customers who joined the membership. Every confirmed payment (shop, fertilizer, tickets, tours, events, rentals ...) earns points automatically - 1 point per US$ 1 / LKR 300 - and refunds take them back. Cards: Blue (on joining), Bronze 250, Silver 1,000, Gold 2,500, Platinum 5,000 points earned. Open a member to redeem or add points."
+        description="Customers who joined the membership. Every confirmed payment (shop, fertilizer, tickets, tours, events, rentals ...) earns points automatically - 1 point per US$ 1 / LKR 100 - and refunds take them back. Cards: Blue (on joining), Bronze 250, Silver 1,000, Gold 2,500, Platinum 5,000 points earned. Open a member to redeem or add points."
         actions={
           <Link href="/members/new" className="btn-gold">
             + Add member

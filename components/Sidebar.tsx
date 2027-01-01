@@ -11,7 +11,7 @@ export default function Sidebar({
   badges = {},
 }: {
   groups: NavGroup[];
-  badges?: Partial<Record<"documents" | "orders" | "rentals" | "jobs" | "transfers", number>>;
+  badges?: Partial<Record<"documents" | "orders" | "rentals" | "jobs" | "transfers" | "giftcards", number>>;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);

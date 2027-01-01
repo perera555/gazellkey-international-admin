@@ -256,10 +256,11 @@ const SECTIONS: Section[] = [
     intro: "Every customer has a Gazellekey membership card and earns points when they pay for our services.",
     steps: [
       <><b>Cards are automatic</b>: every new customer gets a <b>Blue Card</b> (the beginner card) with a membership number like GKM-2026-00032 - website sign-up, Google sign-in, enquiries and customers you add yourself.</>,
-      <><b>Points are automatic</b>: every confirmed payment earns points - 1 point per US$ 1 (or LKR 300) - for shop and fertilizer orders, tickets, tours, events, rentals and everything else. Card payments count at once; bank transfers when an administrator approves them. A refund takes the points back.</>,
+      <><b>Points are automatic</b>: every confirmed payment earns points - 1 point per US$ 1 (or LKR 100) - for shop and fertilizer orders, tickets, tours, events, rentals and everything else. Card payments count at once; bank transfers when an administrator approves them. A refund takes the points back.</>,
       <><b>Cards go up by points earned in total</b>: Blue 0 · Bronze 250 · Silver 1,000 · Gold 2,500 · Platinum 5,000. Using points never lowers the card.</>,
       <>Open <Link href="/members">Members &amp; points</Link> (menu: Sales) to search by name, email or membership number and filter by card. Click <b>Open</b> to see a member&apos;s points history.</>,
       <>On a member&apos;s page use <b>Redeem or add points</b>: <b>Redeem</b> when the customer uses points for a discount or reward; <b>Add / correct</b> for a gift or a correction (a minus number removes points). Always say what it is for.</>,
+      <>Customers with 7,500, 10,000 or 20,000 points can apply for a <b>gift card</b> (LKR 7,500, 10,000 or 20,000). Decide under <Link href="/gift-cards">Gift cards</Link>: <b>Approve</b> takes the points off and emails the code; <b>Mark as used</b> when the customer spends it.</>,
       <><Link href="/members/new">Add member</Link> issues a card by hand to a customer who has none yet.</>,
     ],
     tips: [
