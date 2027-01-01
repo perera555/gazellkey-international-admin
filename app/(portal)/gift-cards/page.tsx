@@ -7,7 +7,7 @@ import PageHeader, { ErrorNotice } from "@/components/PageHeader";
 import Pagination from "@/components/Pagination";
 import StatusBadge from "@/components/StatusBadge";
 import { apiGet, toQuery } from "@/lib/api";
-import { customerName, formatDateTime } from "@/lib/format";
+import { customerName, formatDate, formatDateTime } from "@/lib/format";
 import { Membership } from "@/lib/membership";
 import { getSessionUser, hasPrivilege } from "@/lib/session";
 
@@ -19,11 +19,14 @@ type GiftCard = {
   value: number;
   status: "REQUESTED" | "APPROVED" | "USED" | "REJECTED";
   code: string | null;
+  expiresAt: string | null; // 12 months after approval
   createdAt: string;
   membership: Pick<Membership, "id" | "cardNumber" | "pointsBalance" | "customer">;
 };
 
 const STATUS_LABELS: Record<string, string> = { REQUESTED: "Waiting for you", APPROVED: "Approved", USED: "Used", REJECTED: "Rejected" };
+
+const isExpired = (card: GiftCard) => card.status == "APPROVED" && card.expiresAt != null && new Date(card.expiresAt) < new Date();
 
 export default async function GiftCardsPage({ searchParams }: PageProps<"/gift-cards">) {
   const params = await searchParams;
@@ -38,7 +41,7 @@ export default async function GiftCardsPage({ searchParams }: PageProps<"/gift-c
       <PageHeader
         eyebrow="Sales"
         title="Gift cards"
-        description="Customers apply with their points on the website. Approve takes the points off and emails the customer a code. When the customer gives you the code, search for it here, take the amount off the price and click Mark as used."
+        description="Customers apply with their points on the website. Approve takes the points off and emails the customer a code. When the customer gives you the code, search for it here, take the amount off the price and click Mark as used. A gift card is valid for 12 months from the day you approve it."
       />
       <FilterBar
         basePath="/gift-cards"
@@ -72,8 +75,9 @@ export default async function GiftCardsPage({ searchParams }: PageProps<"/gift-c
                 ),
               },
               { header: "Code", cell: (row) => <span className="font-mono text-xs whitespace-nowrap">{row.code ?? "-"}</span> },
+              { header: "Valid until", cell: (row) => (row.expiresAt ? formatDate(row.expiresAt) : "-"), className: "whitespace-nowrap" },
               { header: "Applied", cell: (row) => formatDateTime(row.createdAt), className: "whitespace-nowrap" },
-              { header: "Status", cell: (row) => <StatusBadge value={row.status} label={STATUS_LABELS[row.status]} /> },
+              { header: "Status", cell: (row) => <StatusBadge value={isExpired(row) ? "EXPIRED" : row.status} label={isExpired(row) ? "Expired" : STATUS_LABELS[row.status]} /> },
               {
                 header: "",
                 className: "text-right",
@@ -100,7 +104,7 @@ export default async function GiftCardsPage({ searchParams }: PageProps<"/gift-c
                         body={{ action: "reject" }}
                       />
                     </div>
-                  ) : row.status == "APPROVED" ? (
+                  ) : row.status == "APPROVED" && !isExpired(row) ? (
                     <ConfirmAction
                       small
                       tone="outline"

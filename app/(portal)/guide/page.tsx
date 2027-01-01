@@ -260,7 +260,7 @@ const SECTIONS: Section[] = [
       <><b>Cards go up by points earned in total</b>: Blue 0 · Bronze 250 · Silver 1,000 · Gold 2,500 · Platinum 5,000. Using points never lowers the card.</>,
       <>Open <Link href="/members">Members &amp; points</Link> (menu: Sales) to search by name, email or membership number and filter by card. Click <b>Open</b> to see a member&apos;s points history.</>,
       <>On a member&apos;s page use <b>Redeem or add points</b>: <b>Redeem</b> when the customer uses points for a discount or reward; <b>Add / correct</b> for a gift or a correction (a minus number removes points). Always say what it is for.</>,
-      <>Customers with 7,500, 10,000 or 20,000 points can apply for a <b>gift card</b> (LKR 7,500, 10,000 or 20,000). Decide under <Link href="/gift-cards">Gift cards</Link>: <b>Approve</b> takes the points off and emails the code; <b>Mark as used</b> when the customer spends it.</>,
+      <>Customers with 7,500, 10,000 or 20,000 points can apply for a <b>gift card</b> (LKR 7,500, 10,000 or 20,000). Decide under <Link href="/gift-cards">Gift cards</Link>: <b>Approve</b> takes the points off and emails the code; <b>Mark as used</b> when the customer spends it. A gift card is valid for 12 months from the day it is approved.</>,
       <><Link href="/members/new">Add member</Link> issues a card by hand to a customer who has none yet.</>,
     ],
     tips: [
