@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import CatalogueCard from "@/components/CatalogueCard";
+import ConfirmAction from "@/components/ConfirmAction";
 import DataTable from "@/components/DataTable";
 import StatusBadge from "@/components/StatusBadge";
 import DeleteRestore from "@/components/DeleteRestore";
@@ -115,6 +116,30 @@ export default async function CataloguePage({ params, searchParams }: PageProps<
                         <Link href={`${resource.path}/${item.id}`} className="btn-navy btn-sm flex-1">
                           Edit
                         </Link>
+                        {resource.hideButton && item.status == "PUBLISHED" ? (
+                          <ConfirmAction
+                            small
+                            tone="outline"
+                            label="Hide"
+                            title={`Hide ${resource.titleOf(item)}?`}
+                            message="It will not show on the website until you click Show."
+                            method="PUT"
+                            path={`${resource.endpoint}/${item.id}`}
+                            body={{ status: "DRAFT" }}
+                          />
+                        ) : null}
+                        {resource.hideButton && item.status == "DRAFT" ? (
+                          <ConfirmAction
+                            small
+                            tone="gold"
+                            label="Show"
+                            title={`Show ${resource.titleOf(item)}?`}
+                            message="It will show on the website on its day."
+                            method="PUT"
+                            path={`${resource.endpoint}/${item.id}`}
+                            body={{ status: "PUBLISHED" }}
+                          />
+                        ) : null}
                         <DeleteRestore
                           small
                           resourceKey={resource.key}

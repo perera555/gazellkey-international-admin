@@ -470,7 +470,7 @@ function FieldInput({
       );
 
     default: {
-      const type = { email: "email", password: "password", number: "number", datetime: "datetime-local" }[
+      const type = { email: "email", password: "password", number: "number", date: "date", datetime: "datetime-local" }[
         field.type as string
       ];
       return (

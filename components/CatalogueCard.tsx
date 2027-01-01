@@ -40,7 +40,7 @@ export default function CatalogueCard({
           <span className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-black/50 to-transparent" />
           {status && (
             <span className="absolute top-3 right-3 shadow-md">
-              <StatusBadge value={status} />
+              <StatusBadge value={status} label={resource.statusLabels?.[status]} />
             </span>
           )}
           {card.badge && (

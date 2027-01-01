@@ -19,6 +19,7 @@ export type FieldType =
   | "checkbox"
   | "lines" // string[], one per line
   | "dates" // date[], one per line
+  | "date" // one day, "2027-01-22"
   | "datetime"
   | "json" // object, "key: value" per line
   | "images" // URL[], one per line, with previews
@@ -92,6 +93,8 @@ export interface CatalogueResource extends Resource {
   listQuery?: Record<string, string>;
   table?: TableColumn[];
   searchPlaceholder?: string;
+  hideButton?: boolean; // Hide / Show button on each card (status DRAFT / PUBLISHED)
+  statusLabels?: Record<string, string>; // other words for the status badge
   filters: { name: string; label: string; options: string[]; labels?: Record<string, string> }[];
   card: (item: Item) => {
     image: string;
@@ -1197,6 +1200,61 @@ const banners: CatalogueResource = {
   ],
 };
 
+// Festival wishes (/api/wishes): greeting cards at the top of the home page,
+// each on its own day only (Sri Lanka time)
+const WISH_KINDS: Record<string, string> = { NEW_YEAR: "New Year", POYA: "Poya day", TAMIL: "Tamil festival", OTHER: "Other" };
+const WISH_STATUS: Record<string, string> = { PUBLISHED: "Shows on its day", DRAFT: "Hidden", ARCHIVED: "Deleted (archived)" };
+
+const wishes: CatalogueResource = {
+  key: "wishes",
+  title: "Wishes",
+  singular: "wish",
+  description: "Greeting cards at the top of the website's home page for New Year, Poya days, Tamil festivals and other special days. Each card shows on its own day only (Sri Lanka time) and goes away by itself at midnight. Click Hide to take one off at any time.",
+  endpoint: "/api/wishes",
+  path: "/catalogue/wishes",
+  privilege: "content:edit",
+  color: "#B45309",
+  listQuery: { all: "true" },
+  searchPlaceholder: "Title...",
+  addNote: "Choose the day, write the greeting and click Save. The card shows on the home page on that day only.",
+  hideButton: true,
+  statusLabels: WISH_STATUS,
+  remove: { ...archive, note: "The wish is taken off the website and archived, not permanently deleted. You can restore it later." },
+  restore: { label: "Restore", body: { status: "DRAFT" }, note: "It comes back hidden. Click Show to put it on the website on its day." },
+  titleOf: (item) => text(item.title),
+  filters: [
+    { name: "when", label: "When", options: ["UPCOMING", "PAST"], labels: { UPCOMING: "Today and later", PAST: "Past" } },
+    { name: "kind", label: "Type", options: Object.keys(WISH_KINDS), labels: WISH_KINDS },
+    { name: "status", label: "Status", options: PUBLISH_STATUS, labels: WISH_STATUS },
+  ],
+  card: (item) => ({
+    image: text(item.image) || initialsImage(text(item.title)),
+    eyebrow: WISH_KINDS[text(item.kind)] ?? text(item.kind),
+    details: [text(item.titleSi), text(item.titleTa), text(item.message)],
+    price: text(item.date) ? formatDate(text(item.date)) : "",
+  }),
+  sections: [
+    {
+      title: "Day",
+      fields: [
+        { name: "date", label: "Date (shows on this day only)", type: "date", required: true },
+        { name: "kind", label: "Type", type: "select", options: opts(Object.keys(WISH_KINDS), WISH_KINDS), required: true, defaultValue: "POYA" },
+        { name: "status", label: "Status", type: "select", options: opts(["PUBLISHED", "DRAFT"], WISH_STATUS), required: true, defaultValue: "PUBLISHED", help: "Hidden = saved but not on the website.", wide: true },
+      ],
+    },
+    {
+      title: "Greeting",
+      fields: [
+        { name: "title", label: "Greeting in English", type: "text", required: true, wide: true, placeholder: "Have a blessed Vesak Full Moon Poya Day" },
+        { name: "titleSi", label: "Greeting in Sinhala (optional)", type: "text", nullable: true, wide: true },
+        { name: "titleTa", label: "Greeting in Tamil (optional)", type: "text", nullable: true, wide: true },
+        { name: "message", label: "Message (optional)", type: "textarea", nullable: true, wide: true, placeholder: "From all of us at Gazellekey International." },
+        { name: "image", label: "Picture (optional)", type: "photo", nullable: true, wide: true, uploadTo: "/api/banners/images", help: "Without a picture the card shows a drawing: a full moon for Poya days, an oil lamp for Tamil festivals, fireworks for the others." },
+      ],
+    },
+  ],
+};
+
 // Partners (/api/partners): companies we work with, shown on the website's
 // Our partners page. Overseas agent offices are added under Branches instead.
 const PARTNER_CATEGORY_NAMES = [
@@ -1382,6 +1440,7 @@ export const CATALOGUE: CatalogueResource[] = [
   tradeResource("EXPORT"),
   team,
   banners,
+  wishes,
   branches,
   partners,
 ];
