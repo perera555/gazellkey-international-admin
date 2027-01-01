@@ -49,6 +49,7 @@ export interface Field {
   // typed here is saved as that select's value (this field itself is not sent).
   otherFor?: { field: string; value: string };
   uploadTo?: string; // "photo" fields: where a chosen picture is uploaded
+  photoSize?: number; // "photo" fields: longest side kept, in pixels (default 1000)
 }
 
 export interface Section {
@@ -1200,16 +1201,57 @@ const banners: CatalogueResource = {
   ],
 };
 
+// Background photos (/api/banners, placement HOME_BACKGROUND): the big photo
+// behind the home page title, the next one in the list each day
+const BACKGROUND_STATUS: Record<string, string> = { PUBLISHED: "In use", DRAFT: "Hidden", ARCHIVED: "Deleted (archived)" };
+
+const backgrounds: CatalogueResource = {
+  key: "backgrounds",
+  title: "Background photos",
+  singular: "photo",
+  description: "The big photo behind the title on the website's home page. The website shows one photo a day, in this order, and starts again after the last one. It changes at midnight Sri Lanka time. Changes here show on the website within about 5 minutes.",
+  endpoint: "/api/banners",
+  path: "/catalogue/backgrounds",
+  privilege: "content:edit",
+  color: "#0E7490",
+  fixed: { placement: "HOME_BACKGROUND" },
+  listQuery: { all: "true", placement: "HOME_BACKGROUND" },
+  searchPlaceholder: "Name...",
+  addNote: "Choose a wide photo, give it a name and click Save. Only use photos you took yourself or are allowed to use.",
+  hideButton: true,
+  statusLabels: BACKGROUND_STATUS,
+  remove: { ...archive, note: "The photo is taken out of the daily round and archived, not permanently deleted. You can restore it later." },
+  restore: { label: "Restore", body: { status: "DRAFT" }, note: "It comes back hidden. Click Show to use it on the website again." },
+  titleOf: (item) => text(item.title),
+  filters: [{ name: "status", label: "Status", options: PUBLISH_STATUS, labels: BACKGROUND_STATUS }],
+  card: (item) => ({
+    image: text(item.image) || initialsImage(text(item.title)),
+    details: [],
+    price: text(item.sortOrder) ? `Order ${text(item.sortOrder)}` : "",
+  }),
+  sections: [
+    {
+      title: "Photo",
+      fields: [
+        { name: "image", label: "Photo", type: "photo", required: true, wide: true, uploadTo: "/api/banners/images", photoSize: 2400, help: "A wide (landscape) photo at least 2000 pixels across looks best. The website darkens the left side so the title can be read." },
+        { name: "title", label: "Name (only staff see it)", type: "text", required: true, wide: true, placeholder: "Nine Arch Bridge, Ella" },
+        { name: "sortOrder", label: "Order", type: "number", integer: true, defaultValue: "100", help: "Smaller numbers show first." },
+        { name: "status", label: "Status", type: "select", options: opts(["PUBLISHED", "DRAFT"], BACKGROUND_STATUS), required: true, defaultValue: "PUBLISHED", help: "Hidden = saved but not used. If every photo is hidden, the website uses its own standard photos." },
+      ],
+    },
+  ],
+};
+
 // Festival wishes (/api/wishes): greeting cards under the home page's main photo,
 // each on its own day only (Sri Lanka time)
-const WISH_KINDS: Record<string, string> = { NEW_YEAR: "New Year", POYA: "Poya day", TAMIL: "Tamil festival", OTHER: "Other" };
+const WISH_KINDS: Record<string, string> = { NEW_YEAR: "New Year", POYA: "Poya day", TAMIL: "Tamil festival", WORLD: "World day", OTHER: "Other" };
 const WISH_STATUS: Record<string, string> = { PUBLISHED: "Shows on its day", DRAFT: "Hidden", ARCHIVED: "Deleted (archived)" };
 
 const wishes: CatalogueResource = {
   key: "wishes",
   title: "Wishes",
   singular: "wish",
-  description: "Greeting cards under the main photo on the website's home page for New Year, Poya days, Tamil festivals and other special days. Each card shows on its own day only (Sri Lanka time) and goes away by itself at midnight. Click Hide to take one off at any time.",
+  description: "Greeting cards under the main photo on the website's home page for New Year, Poya days, Tamil festivals, world days and other special days. Each card shows on its own day only (Sri Lanka time) and goes away by itself at midnight. Click Hide to take one off at any time.",
   endpoint: "/api/wishes",
   path: "/catalogue/wishes",
   privilege: "content:edit",
@@ -1249,7 +1291,7 @@ const wishes: CatalogueResource = {
         { name: "titleSi", label: "Greeting in Sinhala (optional)", type: "text", nullable: true, wide: true },
         { name: "titleTa", label: "Greeting in Tamil (optional)", type: "text", nullable: true, wide: true },
         { name: "message", label: "Message (optional)", type: "textarea", nullable: true, wide: true, placeholder: "From all of us at Gazellekey International." },
-        { name: "image", label: "Picture (optional)", type: "photo", nullable: true, wide: true, uploadTo: "/api/banners/images", help: "Without a picture the card shows a drawing: a full moon for Poya days, an oil lamp for Tamil festivals, fireworks for the others." },
+        { name: "image", label: "Picture (optional)", type: "photo", nullable: true, wide: true, uploadTo: "/api/banners/images", help: "Without a picture the card shows a drawing: a full moon for Poya days, an oil lamp for Tamil festivals, a globe for world days, fireworks for the others." },
       ],
     },
   ],
@@ -1440,6 +1482,7 @@ export const CATALOGUE: CatalogueResource[] = [
   tradeResource("EXPORT"),
   team,
   banners,
+  backgrounds,
   wishes,
   branches,
   partners,

@@ -434,6 +434,7 @@ function FieldInput({
           value={value as string}
           onChange={onChange}
           uploadTo={field.uploadTo ?? ""}
+          maxSide={field.photoSize}
           help={error ?? field.help}
         />
       );

@@ -8,14 +8,14 @@ const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
 // 4.5 MB per request, so bigger pictures must be shrunk first
 const MAX_UPLOAD = 4 * 1024 * 1024;
 
-const MAX_SIDE = 1000; // pixels - plenty for a profile photo
+const MAX_SIDE = 1000; // pixels - plenty for a profile photo (big backgrounds ask for more)
 
-// Resizes a picture in the browser to at most 1000 px and saves it as JPEG,
+// Resizes a picture in the browser to at most maxSide pixels and saves it as JPEG,
 // so phone photos of any size upload quickly. null = the browser cannot read it.
-async function shrink(file: File): Promise<File | null> {
+async function shrink(file: File, maxSide: number): Promise<File | null> {
   try {
     const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
     if (scale == 1 && ACCEPTED.includes(file.type) && file.size < 2 * 1024 * 1024) {
       bitmap.close();
       return file; // already small
@@ -46,6 +46,7 @@ export default function PhotoInput({
   onChange,
   uploadTo,
   help,
+  maxSide = MAX_SIDE,
 }: {
   id: string;
   label: string;
@@ -53,6 +54,7 @@ export default function PhotoInput({
   onChange: (value: string) => void;
   uploadTo: string;
   help?: string;
+  maxSide?: number;
 }) {
   const picker = useRef<HTMLInputElement>(null);
   const [useLink, setUseLink] = useState(value != "" && !value.startsWith("/api/"));
@@ -65,7 +67,7 @@ export default function PhotoInput({
       // big phone photos (and other picture types) are made small first.
       // If the browser cannot shrink it, a JPG / PNG / WEBP that is small enough
       // goes as it is (the server checks the file content).
-      const shrunk = await shrink(chosen);
+      const shrunk = await shrink(chosen, maxSide);
       const file = shrunk ?? (ACCEPTED.includes(chosen.type) && chosen.size <= MAX_UPLOAD ? chosen : null);
       if (file == null) {
         toast.error(
